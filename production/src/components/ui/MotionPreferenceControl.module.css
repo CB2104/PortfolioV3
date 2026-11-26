@@ -1,0 +1,27 @@
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.control select {
+  max-width: 9rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #b9b9b9;
+  border-radius: 0;
+  background: #f7f7f6;
+  color: #111;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.control select:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

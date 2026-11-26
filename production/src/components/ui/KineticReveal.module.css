@@ -1,0 +1,13 @@
+.root { position: relative; }
+.root [data-ovr-concealed] { clip-path: inset(0 100% 0 0); }
+.caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: currentColor;
+  pointer-events: none;
+  z-index: 1;
+}
+.caret[hidden] { display: none; }
+
+.ink { display: block; }

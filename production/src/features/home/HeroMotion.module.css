@@ -1,0 +1,39 @@
+.ctaPrimary {
+  gap: 0.5rem;
+}
+
+.ctaArrow {
+  display: inline-block;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: 0;
+  transition: transform 180ms ease-out;
+}
+
+.ctaPrimary:hover .ctaArrow,
+.ctaPrimary:focus-visible .ctaArrow {
+  transform: translate(4px, -4px);
+}
+
+.ctaArrow[data-reduced-motion="true"] {
+  transition: none;
+}
+
+.ctaPrimary:hover .ctaArrow[data-reduced-motion="true"],
+.ctaPrimary:focus-visible .ctaArrow[data-reduced-motion="true"] {
+  transform: none;
+}
+
+/* Also protect the first paint, before the preference provider hydrates. */
+@media (prefers-reduced-motion: reduce) {
+  .ctaArrow {
+    transition: none;
+  }
+
+  .ctaPrimary:hover .ctaArrow,
+  .ctaPrimary:focus-visible .ctaArrow {
+    transform: none;
+  }
+}

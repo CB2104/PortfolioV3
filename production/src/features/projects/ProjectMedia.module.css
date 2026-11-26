@@ -1,0 +1,57 @@
+.media,
+.image,
+.placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+}
+
+.image,
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.image {
+  z-index: 1;
+  transition: filter 150ms ease;
+}
+
+.media[data-eligible="true"] .image {
+  filter: grayscale(1);
+}
+
+.media[data-active="true"] .image {
+  filter: grayscale(0);
+}
+
+.media[data-presented="true"] .image {
+  opacity: 0;
+  transition: filter 150ms ease, opacity 150ms ease;
+}
+
+.video {
+  pointer-events: none;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: #e1e3e4;
+  color: #45474a;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

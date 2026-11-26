@@ -1,0 +1,27 @@
+.study { display: grid; gap: 0.85rem; min-width: 0; color: var(--dossier-ink, #111); font-size: 0.875rem; line-height: 1.45; }
+.stage { border: 1px solid var(--dossier-rule, #b9b9b9); min-width: 0; background: #f7f7f6; }
+.stageHeader, .timing, .rangeGroup label, .controls button { font-family: var(--font-geist-mono, monospace), monospace; font-size: 0.72rem; line-height: 1.45; overflow-wrap: anywhere; }
+.stageHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; padding: 0.65rem; font-variant-numeric: tabular-nums; }
+.stageHeader:first-child { border-block-end: 1px solid var(--dossier-rule, #b9b9b9); text-transform: uppercase; }
+.stageHeader:last-child { border-block-start: 1px solid var(--dossier-rule, #b9b9b9); }
+.geometry { display: block; width: 100%; height: auto; max-height: 280px; color: #111; }
+.controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #111; }
+.controls button { min-width: 0; min-height: 44px; padding: 0.5rem; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.controls button:first-child { background: #111; color: #f7f7f6; }
+.controls button + button { border-inline-start: 1px solid #111; }
+.controls button:disabled { opacity: 0.55; cursor: default; }
+.controls button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.rangeGroup { display: grid; gap: 0.35rem; min-width: 0; }
+.rangeGroup label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rangeGroup input { accent-color: #111; color-scheme: light; display: block; width: 100%; min-width: 0; min-height: 44px; margin: 0; cursor: pointer; }
+.rangeGroup input:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+.rangeGroup input:disabled { opacity: 0.55; cursor: default; }
+.timing { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem; font-size: 0.65rem; color: #444; }
+.note { margin: 0; color: #414141; font-size: 0.82rem; line-height: 1.5; }
+
+@container lab-figure (min-width: 760px) {
+  .study { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: start; gap: 1rem 1.25rem; }
+  .stage { grid-column: 1; grid-row: 1 / span 2; }
+  .controls, .rangeGroup { grid-column: 2; }
+  .note, .study > noscript { grid-column: 1 / -1; }
+}

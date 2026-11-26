@@ -1,0 +1,33 @@
+{
+  "name": "portfolio-v3-production",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0 --port 3000",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "pnpm run test:unit && pnpm run test:legacy",
+    "test:unit": "vitest run",
+    "test:legacy": "node --test src/content/capabilities.test.mjs src/features/home/home-preview-copy.test.mjs src/features/hero-scene/scene-frame-transform.test.mjs src/features/hero-scene/scene-transition-motion.test.mjs src/features/hero-scene/scene03-assets.test.mjs src/content/dossier-records.test.mjs src/features/home/engineering-lab/interface-anatomy.test.mjs src/features/home/engineering-lab/system-architecture.test.mjs src/features/home/engineering-lab/connected-systems.test.mjs src/features/home/engineering-lab/quality-gates.test.mjs"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "gsap": "^3.15.1",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "0.187.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "typescript": "^5",
+    "vitest": "^5.1.1"
+  },
+  "packageManager": "pnpm@12.16.1"
+}

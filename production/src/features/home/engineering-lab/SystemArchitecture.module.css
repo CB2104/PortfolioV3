@@ -1,0 +1,45 @@
+.archLab { display: grid; gap: 0.85rem; min-width: 0; color: var(--dossier-ink, #111); font-size: 0.875rem; line-height: 1.45; container-type: inline-size; }
+.archRequest { border: 1px solid var(--dossier-rule, #b9b9b9); padding: 0.75rem; display: grid; gap: 0.65rem; min-width: 0; }
+.archRequestTop { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
+.archLabel, .archRequest code, .archState, .archNumber, .archControls button, .archChoice { font-family: var(--font-geist-mono, monospace), monospace; font-size: 0.72rem; line-height: 1.5; overflow-wrap: anywhere; }
+.archLabel { font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; }
+.archPayload { display: block; border: 1px solid var(--dossier-rule, #b9b9b9); background: #e9e9e7; padding: 0.6rem; white-space: pre-wrap; }
+.archScenario { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.archScenario legend { margin-block-end: 0.35rem; }
+.archChoices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid currentColor; }
+.archChoice { display: grid; min-width: 0; min-height: 44px; position: relative; cursor: pointer; text-align: center; }
+.archChoice + .archChoice { border-inline-start: 1px solid currentColor; }
+.archChoice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: inherit; }
+.archChoice span { display: grid; place-items: center; padding: 0.3rem; }
+.archChoice input:checked + span { background: #111; color: #f7f7f6; }
+.archChoice input:focus-visible + span { outline: 2px solid currentColor; outline-offset: -4px; }
+.archChoice input:disabled { cursor: default; }
+.archStages { display: grid; gap: 0.65rem; list-style: none; padding: 0; margin: 0; min-width: 0; }
+.archStage { display: grid; grid-template-columns: 1.7rem minmax(0,1fr) auto; gap: 0.5rem; align-items: start; border: 1px solid var(--dossier-rule, #b9b9b9); padding: 0.65rem; position: relative; min-width: 0; overflow-wrap: anywhere; }
+.archStage:not(:last-child)::after { content: ""; position: absolute; width: 1px; height: 0.65rem; left: 1.45rem; top: 100%; background: #777; }
+.archStage[data-state="current"] { background: #111; color: #f7f7f6; border-color: #111; }
+.archStage[data-state="skipped"] { border-style: dashed; }
+.archNumber { font-variant-numeric: tabular-nums; padding-top: 0.12rem; }
+.archStageBody { display: grid; gap: 0.2rem; min-width: 0; }
+.archStageBody p { font-size: 0.8rem; }
+.archState { text-transform: uppercase; font-size: 0.65rem; text-align: end; max-width: 12ch; overflow-wrap: normal; }
+.archResult { border: 1px solid #111; background: #e9e9e7; padding: 0.75rem; display: grid; gap: 0.35rem; min-width: 0; overflow-wrap: anywhere; }
+.archControls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border: 1px solid #111; }
+.archControls button { border: 0; background: transparent; color: inherit; min-height: 44px; min-width: 0; padding: 0.4rem; cursor: pointer; }
+.archControls button + button { border-inline-start: 1px solid #111; }
+.archControls button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.archControls button:disabled, .archControls button[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+@media (hover: hover) { .archControls button:not(:disabled):not([aria-disabled="true"]):hover { background: #111; color: #f7f7f6; } }
+.archPrinciple { color: #414141; font-size: 0.82rem; line-height: 1.5; }
+@container (max-width: 280px) { .archStage { grid-template-columns: 1.7rem minmax(0,1fr); } .archState { grid-column: 2; max-width: none; text-align: start; } }
+
+@container lab-figure (min-width: 760px) {
+  .archLab { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; }
+  .archControls, .archStages, .archPrinciple, .archLab > noscript { grid-column: 1 / -1; }
+}
+@container lab-figure (min-width: 1050px) {
+  .archStages { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
+  .archStage { grid-template-columns: 1.7rem minmax(0, 1fr); align-content: start; }
+  .archStage:not(:last-child)::after { width: .5rem; height: 1px; left: 100%; top: 1.4rem; }
+  .archState { grid-column: 2; text-align: start; }
+}

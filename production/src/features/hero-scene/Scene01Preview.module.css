@@ -1,0 +1,188 @@
+.reviewPage {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  justify-items: center;
+  align-content: start;
+  gap: 1.5rem;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: #f7f7f6;
+  color: #111;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+
+.reviewHeader,
+.figure {
+  width: min(100%, 700px);
+  margin: 0;
+}
+
+.eyebrow,
+.caption {
+  color: #555;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.title {
+  margin-block: 0.75rem;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.description {
+  max-width: 62ch;
+  color: #414141;
+  line-height: 1.55;
+}
+
+.stageSlot {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 700 / 767;
+  height: auto;
+  overflow: hidden;
+  background: #f7f7f6;
+}
+
+.poster,
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.posterPicture {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.poster {
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.canvas {
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+}
+
+.caption {
+  margin-top: 0.75rem;
+}
+
+.sceneControlBar {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: 3.5rem;
+}
+
+.sceneLabel {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  padding: 0.5rem clamp(0.75rem, 2vw, 2rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.sceneLabelReveal {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sceneLabelReveal [data-scene-copy] {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sceneLabelReveal [data-scene-copy="01"] { opacity: var(--scene-copy-01, 1); }
+.sceneLabelReveal [data-scene-copy="02"] { opacity: var(--scene-copy-02, 0); }
+.sceneLabelReveal [data-scene-copy="03"] { opacity: var(--scene-copy-03, 0); }
+
+.sceneControls {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  margin-inline-start: auto;
+}
+
+.sceneControls button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.75rem;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  box-shadow: inset 1px 0 #b9b9b9;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sceneControls button svg { display: block; }
+
+@media (max-width: 800px), (max-height: 500px) {
+  .sceneControlBar { min-height: 3rem; }
+}
+
+@media (hover: hover) {
+  .sceneControls button:not([aria-disabled="true"]):hover {
+    background: #111;
+    color: #fff;
+  }
+}
+
+.sceneControls button:not([aria-disabled="true"]):active {
+  background: #333;
+  color: #fff;
+}
+
+.sceneControls button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid #111;
+  outline-offset: -3px;
+}
+
+.sceneControls button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* Reserve direct manipulation only while the live particle surface is visible. */
+.stage[data-particle-interactive="true"] {
+  touch-action: none;
+}

@@ -1,0 +1,48 @@
+# Solo Production entra en este repositorio
+/*
+!/.gitignore
+!/README.md
+!/production/
+
+# Dependencias y resultados generados
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+.cache/
+.turbo/
+.pnpm-store/
+*.tsbuildinfo
+*.log
+
+# Configuración local y credenciales
+.env*
+.npmrc
+.netrc
+.aws/
+.codex/
+.agents/
+.vercel/
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Documentación interna de Production
+/production/docs/
+/production/AGENTS.md
+
+# Capturas y reportes de herramientas
+playwright-report/
+test-results/
+
+# Exportaciones de trabajo
+*.zip
+*.blend
+*.blend1
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

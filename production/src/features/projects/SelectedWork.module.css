@@ -1,0 +1,40 @@
+.section {
+  scroll-margin-top: 5rem;
+  border-block-start: 1px solid #111111;
+}
+
+.header {
+  display: flex;
+  min-height: 3.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.75rem clamp(1rem, 3vw, 2.8rem);
+  border-block-end: 1px solid #b9b9b9;
+  background: #e1e3e4;
+}
+
+.title {
+  color: #111111;
+  font-size: clamp(1.55rem, 2.7vw, 2.3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.projects {
+  display: grid;
+  min-width: 0;
+}
+
+.archiveLink {
+  color: #111;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.archiveLink:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }

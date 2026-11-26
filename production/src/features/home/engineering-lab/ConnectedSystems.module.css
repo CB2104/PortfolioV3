@@ -1,0 +1,32 @@
+.lab { display: grid; gap: .75rem; min-width: 0; container-type: inline-size; color: var(--dossier-ink, #111); }
+.diagram { width: 100%; height: auto; display: block; border: 1px solid var(--dossier-rule, #b9b9b9); background: #eeeeec; }
+.diagram text { font: 11px var(--font-geist-mono, monospace), monospace; fill: #111; }
+.line { stroke: #111; stroke-width: 1.5; fill: none; }
+.node { stroke: #111; fill: #f7f7f6; }
+.server { fill: #111; }
+.diagram .serverText { fill: #fff; }
+.clients, .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.client { display: grid; gap: .35rem; min-width: 0; border: 1px solid var(--dossier-rule, #b9b9b9); padding: .65rem; font-size: .82rem; overflow-wrap: anywhere; }
+.lab label, .note { font-size: .82rem; line-height: 1.5; }
+.lab button, .lab input { font: inherit; font-size: .82rem; min-height: 44px; min-width: 0; border: 1px solid #111; border-radius: 0; padding: .5rem; color: #111; background: #f7f7f6; overflow-wrap: anywhere; }
+.lab button { cursor: pointer; }
+.lab button:disabled, .lab input:disabled { opacity: .65; cursor: default; }
+.lab button:not(:disabled):hover { background: #111; color: #fff; }
+.lab button:focus-visible, .lab input:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+.actions button:last-child { grid-column: 1 / -1; }
+.outcome { background: #111; color: #fff; display: grid; gap: .5rem; padding: .8rem; min-width: 0; font-size: .85rem; overflow-wrap: anywhere; }
+.outcome pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .75rem/1.5 var(--font-geist-mono, monospace), monospace; margin: 0; }
+@container (max-width: 260px) { .clients, .actions { grid-template-columns: minmax(0, 1fr); } }
+
+.diagram { max-width: 38rem; justify-self: center; }
+@container lab-figure (min-width: 760px) {
+  .lab { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .75rem 1.25rem; }
+  .diagram, .clients, .lab > label, .lab > input, .actions, .outcome { min-width: 0; }
+  .diagram { grid-column: 1; grid-row: 1; }
+  .clients { grid-column: 2; grid-row: 1 / span 3; }
+  .lab > label { grid-column: 1; grid-row: 2; }
+  .lab > input { grid-column: 1; grid-row: 3; width: 100%; }
+  .actions { grid-column: 1; grid-row: 4; }
+  .outcome { grid-column: 2; grid-row: 4; }
+  .note, .lab > noscript { grid-column: 1 / -1; }
+}

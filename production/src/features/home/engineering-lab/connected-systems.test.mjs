@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { connectedSystemsCopy, initialConnectionState as initial, reduceConnection as reduce, maxMessageLength } from "./connected-systems.ts";
+const toggle = (state, client) => reduce(state, {type:"toggle", client});
+const send = (state, from, text="Hello") => reduce(state, {type:"send", from, event:{type:"message:send",payload:{text}}});
+const both = () => toggle(toggle(initial,"A"),"B");
+test("connections are independent and immutable", () => { const next=toggle(initial,"A"); assert.deepEqual(next.connected,{A:true,B:false}); assert.deepEqual(initial.connected,{A:false,B:false}); });
+test("offline sender takes precedence", () => { assert.equal(send(initial,"A","").last.status,"sender-offline"); });
+test("rejects blank or oversized payloads", () => { for (const text of ["", "  ", "x".repeat(maxMessageLength+1)]) assert.equal(send(both(),"A",text).last.status,"invalid"); });
+test("offline recipient does not receive an event", () => { const s=send(toggle(initial,"A"),"A"); assert.equal(s.last.status,"recipient-offline"); assert.deepEqual(s.received,{A:0,B:0}); });
+test("delivery works in both directions and counts only recipients", () => { const a=send(both(),"A","x".repeat(maxMessageLength)); assert.equal(a.last.status,"delivered"); assert.deepEqual(a.received,{A:0,B:1}); const b=send(a,"B"); assert.deepEqual(b.received,{A:1,B:1}); assert.equal(b.last.to,"A"); });
+test("reconnect does not replay and reset clears state", () => { const s=send(toggle(initial,"A"),"A"); const r=toggle(s,"B"); assert.deepEqual(r.received,{A:0,B:0}); assert.equal(r.last,null); assert.deepEqual(reduce(send(r,"A"),{type:"reset"}),initial); });
+test("bilingual copy describes simulation limits", () => { for (const text of Object.values(connectedSystemsCopy)) { assert.ok(text.en.trim()); assert.ok(text.es.trim()); } assert.match(connectedSystemsCopy.caption.en,/No network connection/); });

@@ -1,0 +1,10 @@
+.heading {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ink {
+  display: block;
+}
+
+.heading[data-project-title] { width: 100%; }

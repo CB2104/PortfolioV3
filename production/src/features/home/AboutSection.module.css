@@ -1,0 +1,159 @@
+.section {
+  border-block-start: 1px solid #111;
+  border-block-end: 1px solid #b9b9b9;
+}
+
+.header {
+  padding: 0.75rem clamp(1rem, 3vw, 2.8rem);
+  border-block-end: 1px solid #b9b9b9;
+  background: #e1e3e4;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: clamp(1.55rem, 2.7vw, 2.3rem);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) 1px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  row-gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 2.8rem);
+}
+
+.layout::before {
+  content: "";
+  grid-column: 2;
+  grid-row: 1 / 3;
+  background: #b9b9b9;
+}
+
+.intro,
+.body {
+  grid-column: 3;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  margin-inline-start: clamp(1.25rem, 3vw, 2.75rem);
+}
+
+.intro {
+  grid-row: 1;
+  max-inline-size: 56ch;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.intro p { margin: 0; }
+.intro p + p { margin-block-start: 1rem; }
+
+.lead {
+  max-inline-size: 28ch;
+  margin: 0;
+  font-size: clamp(1.625rem, 2.1vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+}
+
+.portrait {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  overflow: hidden;
+  min-height: 26rem;
+  background: #080808;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translate(5%, 4.4%) scale(1.1);
+  transform-origin: center bottom;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.canvas[data-ready="true"] {
+  visibility: visible;
+}
+
+.body {
+  display: grid;
+  grid-row: 2;
+  align-content: start;
+  gap: 1rem;
+  max-inline-size: 56ch;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.body p {
+  margin: 0;
+}
+
+.cvRow {
+  margin-block-start: 0.25rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid #b9b9b9;
+}
+
+.cv {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.cv:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .layout::before {
+    display: none;
+  }
+
+  .lead {
+    font-size: clamp(1.3125rem, calc(1.2rem + 0.5vw), 1.4375rem);
+  }
+
+  .intro,
+  .body {
+    margin-inline-start: 0;
+  }
+
+  .portrait {
+    inline-size: 100%;
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+}
+
+/* Static/reduced-motion portraits keep native touch gestures. */
+.portrait[data-particle-interactive="true"] {
+  touch-action: none;
+}
