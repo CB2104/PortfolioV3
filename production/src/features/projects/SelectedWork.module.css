@@ -1,5 +1,6 @@
 .section {
-  scroll-margin-top: 5rem;
+  display: grid;
+  grid-template-rows: auto 1fr;
   border-block-start: 1px solid #111111;
 }
 

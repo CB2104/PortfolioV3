@@ -1,5 +1,7 @@
 .section {
   position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
   isolation: isolate;
   --contact-rule: #b9b9b9;
   --contact-paper: #f7f7f6;
@@ -117,6 +119,24 @@
   .chapterTitle > span { display: none; }
   .header { gap: 0.65rem; }
   .availability { font-size: 0.65rem; }
+  .layout[data-direct-only="false"] .headline { font-size: clamp(1.85rem, 6vw, 2.5rem); max-width: 20ch; margin-block-end: 0.55rem; }
+  .layout[data-direct-only="false"] .intro, .messagePanel { padding-block: 0.75rem; }
+  .layout[data-direct-only="false"] .correspondence { margin-top: 0.75rem; padding-top: 0.65rem; }
+  .layout[data-direct-only="false"] .emailRow { flex-wrap: nowrap; gap: 0.35rem; }
+  .layout[data-direct-only="false"] .address { flex: 1; min-inline-size: 0; font-size: 0.875rem; }
+  .layout[data-direct-only="false"] .copyButton { flex: none; padding-inline: 0.45rem; font-size: 0.64rem; }
+  .layout[data-direct-only="false"] .socialLinks a { min-height: 44px; }
+  .layout[data-direct-only="false"] .copyStatus:empty, .formStatus:empty { min-height: 0; margin: 0; }
+  .panelTitle { padding-block-end: 0.55rem; margin-block-end: 0.75rem; }
+  .form { gap: 0.55rem; }
+  .fieldsRow { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.6rem; }
+  .field { gap: 0.3rem; }
+  .field textarea { min-height: 5.5rem; block-size: 5.5rem; }
+}
+@media (max-width: 380px) {
+  .layout[data-direct-only="false"] .intro, .messagePanel { padding-block: 0.65rem; }
+  .form { gap: 0.45rem; }
+  .field textarea { min-height: 5rem; block-size: 5rem; }
 }
 @media (orientation: landscape) and (min-width: 800px) and (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); }

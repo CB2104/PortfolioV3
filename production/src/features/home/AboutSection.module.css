@@ -16,6 +16,7 @@
   gap: clamp(0.75rem, 1.8svh, 1.5rem);
   padding: clamp(0.9rem, 2.5svh, 2rem) clamp(1rem, 2.4vw, 2.4rem);
   min-inline-size: 0;
+  min-block-size: calc(var(--home-chapter-height) - 2px);
   background: #080808;
 }
 .panel[data-viewport-fit] {
@@ -569,6 +570,7 @@
 @media (max-width: 600px) {
   .panel {
     padding-inline: clamp(0.8rem, 4vw, 1.25rem);
+    padding-block: clamp(0.65rem, 1.6dvh, 1rem);
     gap: 0.65rem;
   }
   .edition {
@@ -582,6 +584,9 @@
   }
   .stage {
     --about-min-portrait: 180px;
+  }
+  .portrait {
+    inline-size: min(100%, max(11.25rem, calc(var(--home-chapter-height) - 34rem)));
   }
   .chapterLabel {
     font-size: 0.7rem;

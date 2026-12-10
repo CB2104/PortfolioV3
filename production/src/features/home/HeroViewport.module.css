@@ -35,7 +35,7 @@
 /* Budget the complete first fold; content wins if space is insufficient. */
 @supports (width: 1cqh) {
   .page .hero {
-    block-size: calc(100svh - var(--navbar-block-size) - var(--draft-notice-block-size));
+    block-size: calc(var(--home-chapter-height) - var(--draft-notice-block-size));
     min-block-size: min-content;
   }
   .page .media > :global([data-fit-viewport="true"]) {
@@ -44,19 +44,6 @@
   }
   .page .media > :global([data-fit-viewport="true"]) > :first-child {
     width: min(100%, calc(100cqh * 700 / 767));
-  }
-}
-
-/* On tall desktop displays, keep the compact editorial composition rather
-   than stretching the entire Hero just to occupy the viewport. */
-@media (min-width: 801px) and (min-height: 501px) {
-  @supports (width: 1cqh) {
-    .page .hero {
-      block-size: min(
-        calc(100svh - var(--navbar-block-size) - var(--draft-notice-block-size)),
-        calc(min((100vw - var(--rail-width)) * 0.42, 40rem) * 767 / 700 + 3.5rem)
-      );
-    }
   }
 }
 

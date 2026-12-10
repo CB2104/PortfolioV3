@@ -208,8 +208,8 @@ export const capabilities = [
         es: "Desacoplar el frontend de la disponibilidad del backend."
       },
       description: {
-        en: "SOKY uses a configurable API boundary to support independent frontend development while preserving a path toward real backend integration.",
-        es: "SOKY utiliza una frontera de API configurable para desarrollar el frontend de forma independiente y mantener una vía hacia la integración con un backend real."
+      en: "In SOKY, I used a configurable API to build the catalog, persistent cart, and order preview before the backend was ready. The demo uses mock data, so its behavior needs to stay aligned with the API contract.",
+      es: "En SOKY usé una API configurable para construir el catálogo, el carrito persistente y la vista previa del pedido mientras avanzaba el backend. La demo usa datos simulados, así que su comportamiento debe seguir el contrato de la API."
       },
       benefit: {
         en: "Independent development and predictable test scenarios.",
@@ -356,8 +356,8 @@ export const capabilities = [
         es: "Agrupar cambios de datos relacionados en transacciones."
       },
       description: {
-        en: "The product update workflow uses a database transaction to coordinate changes to product records and their associated images.",
-        es: "El flujo de actualización de productos utiliza una transacción de base de datos para coordinar los cambios en los registros de productos y sus imágenes asociadas."
+      en: "In Teslo Backend, a database transaction groups changes to a product and its images. If any write fails, the update rolls back as a unit. The service is responsible for closing the transaction on success and failure.",
+      es: "En Teslo Backend, una transacción agrupa los cambios de un producto y sus imágenes. Si falla una escritura, se revierte toda la actualización. El servicio se encarga de cerrar la transacción tanto al completarla como al fallar."
       },
       benefit: {
         en: "Related database changes can be committed or rolled back together.",
@@ -503,8 +503,8 @@ export const capabilities = [
         es: "Mantener las credenciales de servicios externos en el servidor."
       },
       description: {
-        en: "The Gemini integration is handled by the backend, keeping API credentials outside the client and providing a central point for response processing.",
-        es: "El backend gestiona la integración con Gemini, mantiene las credenciales de la API fuera del cliente y centraliza el procesamiento de respuestas."
+      en: "The Fitness Tracker prototype sends food images to Gemini from the backend to produce calorie estimates. The API key stays on the server, where the service can handle provider failures and process the response before returning it to the interface.",
+      es: "El prototipo Fitness Tracker envía imágenes de alimentos a Gemini desde el backend para obtener estimaciones de calorías. La clave queda en el servidor, donde el servicio puede gestionar fallos del proveedor y procesar la respuesta antes de enviarla a la interfaz."
       },
       benefit: {
         en: "Centralized integration logic and reduced exposure of service credentials.",
@@ -667,28 +667,21 @@ export const capabilities = [
     },
     decision: {
       title: {
-        en: "Adapt animation behavior to the viewport.",
-        es: "Adaptar el comportamiento de la animación al viewport."
+      en: "Keep the portrait legible through particle motion.",
+      es: "Mantener legible el retrato durante el movimiento de las partículas."
       },
       description: {
-        en: "The Mojito migration defines different animation behaviors for mobile and desktop to accommodate their distinct layouts and interaction conditions.",
-        es: "La migración de Mojito define comportamientos de animación distintos para móvil y escritorio, adaptados a sus respectivos diseños y condiciones de interacción."
+      en: "I built the portfolio's Hero as three particle scenes. Interaction disperses the dots locally so the portrait remains recognizable. A static poster keeps the scene readable when motion is reduced or WebGL is unavailable.",
+      es: "Construí el Hero del portafolio con tres escenas de partículas. La interacción dispersa los puntos de forma localizada para mantener reconocible el retrato. Una imagen estática conserva la escena con movimiento reducido o cuando WebGL no está disponible."
       },
       benefit: {
-        en: "Motion behavior can be tailored to different screen sizes and interaction patterns.",
-        es: "El comportamiento de la animación puede ajustarse a distintos tamaños de pantalla y patrones de interacción."
+      en: "Visitors can interact without losing the subject of the scene.",
+      es: "Se puede interactuar sin perder de vista la figura de la escena."
       },
       tradeOff: {
-        en: "Device-specific animation configurations require additional testing and maintenance.",
-        es: "Las configuraciones de animación específicas por dispositivo requieren pruebas y mantenimiento adicionales."
+      en: "The particle behavior and the poster framing need to agree across screen sizes.",
+      es: "El movimiento de las partículas y el encuadre de la imagen deben coincidir en distintos tamaños de pantalla."
       },
-      source: {
-        label: {
-          en: "Mojito — animation source",
-          es: "Mojito — código de animación"
-        },
-        href: "https://github.com/CB2104/gsap-lading-migration/blob/main/src/app/components/Hero.tsx"
-      }
     },
     relatedWork: [
       {
@@ -838,8 +831,8 @@ export const capabilities = [
         es: "Separar la verificación en controles de calidad explícitos."
       },
       description: {
-        en: "The project defines separate commands for type checking, linting, automated tests, API verification, browser testing, and production builds.",
-        es: "El proyecto define comandos separados para comprobar tipos, ejecutar lint, pruebas automatizadas, verificación de API, pruebas en navegador y builds de producción."
+      en: "In SOKY, I use focused checks for types, code style, application behavior, and browser flows. Keeping them separate helps me tell whether a failed checkout check points to state logic or to the interaction a customer sees.",
+      es: "En SOKY uso comprobaciones específicas para tipos, estilo de código, comportamiento y flujos en navegador. Ejecutarlas por separado me ayuda a distinguir si un fallo al preparar un pedido viene de la lógica de estado o de la interacción que ve el cliente."
       },
       benefit: {
         en: "Different categories of problems can be identified through focused verification steps.",

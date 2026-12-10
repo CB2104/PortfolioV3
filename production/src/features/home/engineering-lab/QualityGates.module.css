@@ -28,6 +28,10 @@
 .principle { font-size:0.82rem; color:#414141; line-height:1.5; }
 @media (hover:hover) { .criteria:not([open]) > .inspect:hover { background:#e9e9e7; } }
 
+@container lab-figure (540px <= width < 900px) {
+  .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .gate:not(:last-child)::after { display: none; }
+}
 @container lab-figure (min-width: 900px) {
   .pipeline { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; align-items: start; }
   .gate:not(:last-child)::after { left: 100%; top: 1.4rem; width: .65rem; height: 1px; }

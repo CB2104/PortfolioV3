@@ -33,9 +33,16 @@
 .archPrinciple { color: #414141; font-size: 0.82rem; line-height: 1.5; }
 @container (max-width: 280px) { .archStage { grid-template-columns: 1.7rem minmax(0,1fr); } .archState { grid-column: 2; max-width: none; text-align: start; } }
 
-@container lab-figure (min-width: 760px) {
+@container lab-figure (min-width: 640px) {
   .archLab { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; }
   .archControls, .archStages, .archPrinciple, .archLab > noscript { grid-column: 1 / -1; }
+}
+@container lab-figure (640px <= width < 1050px) {
+  .archStages { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; }
+  .archStage { grid-template-columns: auto minmax(0, 1fr); gap: 0.35rem; padding: 0.5rem; }
+  .archStageBody { grid-column: 1 / -1; }
+  .archState { grid-area: 1 / 2; max-width: none; overflow-wrap: anywhere; }
+  .archStage:not(:last-child)::after { width: 0.5rem; height: 1px; left: 100%; top: 1.4rem; }
 }
 @container lab-figure (min-width: 1050px) {
   .archStages { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
