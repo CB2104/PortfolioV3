@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
-import { ProjectsArchivePage } from "@/features/projects/archive/ProjectsArchivePage";
+import { ProjectsArchivePage } from "@/features/projects/archive";
+import { archiveMetadata, portfolioMetadata } from "@/lib/portfolio-seo";
 
-export const metadata: Metadata = {
-  title: "Proyectos | The Cesar Times",
-  robots: { index: false, follow: false }, // Temporary mock catalogue; review before publication.
-};
+export const metadata = portfolioMetadata("es", { kind: "archive" }, archiveMetadata.es);
 
 export default function ProjectsPage() {
   return <ProjectsArchivePage locale="es" />;

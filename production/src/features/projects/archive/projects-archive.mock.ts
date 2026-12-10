@@ -1,4 +1,4 @@
-import type { Locale } from "../../../i18n/locales";
+import type { Locale } from "@/i18n";
 
 type Localized = Readonly<Record<Locale, string>>;
 

@@ -1,9 +1,29 @@
-import type { Locale } from "../../i18n/locales";
+import type { Locale } from "@/i18n";
+
+type AboutStoryChapter = {
+  id: "origin" | "intention" | "practice";
+  label: string;
+  title: string;
+  description: string;
+};
 
 export type AboutCopy = {
   title: string;
   lead: string;
-  paragraphs: readonly [string, string, string];
+  story: {
+    title: string;
+    eyebrow: string;
+    figure: string;
+    resumeLabel: string;
+    viewResume: string;
+    downloadResume: string;
+    newTab: string;
+    chapter: string;
+    scrollHint: string;
+
+    continueToContact: string;
+    chapters: readonly [AboutStoryChapter, AboutStoryChapter, AboutStoryChapter];
+  };
 };
 
 type HomePreviewCopy = {
@@ -14,7 +34,6 @@ type HomePreviewCopy = {
     contact: string;
   };
   hero: {
-    eyebrow: string;
     title: string;
     description: string;
     scene02: {
@@ -40,14 +59,6 @@ type HomePreviewCopy = {
     title: string;
   };
   about: AboutCopy;
-  faq: {
-    title: string;
-    items: { id: string; question: string; answer: string }[];
-  };
-  contact: {
-    title: string;
-    description: string;
-  };
   motionPreference: {
     label: string;
     system: string;
@@ -65,7 +76,6 @@ export const homePreviewCopy = {
       contact: "Contact",
     },
     hero: {
-      eyebrow: "Lorem ipsum",
       title: "Beyond the interface.",
       description:
         "I'm a full-stack developer building web applications with TypeScript, React, and Node.js, with a product mindset.",
@@ -95,32 +105,18 @@ export const homePreviewCopy = {
     },
     about: {
       title: "About",
-      // English translation is a draft awaiting César's review.
-      lead: "I’m a full-stack developer with a focus on frontend development.",
-      paragraphs: [
-        "I work with React, Next.js, and TypeScript. In my NestJS projects, I’ve built APIs with data validation, authentication, and permissions, and used TypeORM to model relationships in PostgreSQL.",
-        "When I was studying medicine, I made interactive flashcards to review procedures and medications. I liked being able to adapt them to the way I studied. That idea still guides how I design interfaces. I start by understanding what the person using them needs to do.",
-        "On a remote team, I like to share an early version that others can try. When I get stuck, I explain what’s going wrong and what I’ve tried so we can decide together how to move forward.",
-      ],
-    },
-    faq: {
-      title: "FAQ",
-      items: [
-        {
-          id: "faq-1",
-          question: "Lorem ipsum dolor sit amet?",
-          answer: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-        },
-        {
-          id: "faq-2",
-          question: "Lorem ipsum consectetur?",
-          answer: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-        },
-      ],
-    },
-    contact: {
-      title: "Contact",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      lead: "I'm a full-stack developer with a frontend focus and a curiosity for how people experience technology.",
+      story: {
+        title: "Human by design.", eyebrow: "Interactive profile", figure: "Dot-matrix portrait",
+        resumeLabel: "Professional profile", viewResume: "View résumé", downloadResume: "Download résumé (PDF)", newTab: "opens in a new tab",
+        chapter: "Chapter", scrollHint: "Scroll to explore", continueToContact: "Next — Contact",
+
+        chapters: [
+          { id: "origin", label: "Origin", title: "Curiosity came first.", description: "While studying medicine, I built interactive flashcards to review procedures and medications. Solving a need of my own showed me what software could do." },
+          { id: "intention", label: "Intention", title: "Understand before building.", description: "Before writing code, I try to understand what people need to accomplish. I build interfaces that make complex tasks clearer without adding unnecessary friction." },
+          { id: "practice", label: "Practice", title: "Build. Learn. Refine.", description: "I turn ideas into working software, share early versions and learn through feedback. When I get stuck, I communicate what I've tried and use what I learn to improve." },
+        ],
+      },
     },
     motionPreference: {
       label: "Motion",
@@ -137,7 +133,6 @@ export const homePreviewCopy = {
       contact: "Contacto",
     },
     hero: {
-      eyebrow: "Lorem ipsum",
       title: "Más allá de la interfaz.",
       description:
         "Soy desarrollador fullstack y construyo aplicaciones web con TypeScript, React y Node.js, con un enfoque de producto.",
@@ -166,32 +161,19 @@ export const homePreviewCopy = {
       title: "CAPACIDADES",
     },
     about: {
-      title: "SOBRE Mí",
-      lead: "Soy desarrollador fullstack con foco en frontend.",
-      paragraphs: [
-        "Trabajo con React, Next.js y TypeScript. En mis proyectos con NestJS he construido APIs con validación de datos, autenticación y permisos, y he modelado relaciones en PostgreSQL con TypeORM.",
-        "Cuando estudiaba Medicina, hacía tarjetas interactivas para repasar procedimientos y medicamentos. Me gustaba adaptarlas a mi forma de estudiar. Esa idea sigue guiando cómo diseño interfaces: empiezo por entender qué necesita hacer quien las va a usar.",
-        "En un equipo remoto, me gusta compartir pronto una versión que los demás puedan probar. Si algo se traba, explico qué falla y qué he probado para que podamos decidir juntos cómo seguir.",
-      ],
-    },
-    faq: {
-      title: "Preguntas frecuentes",
-      items: [
-        {
-          id: "faq-1",
-          question: "Lorem ipsum dolor sit amet?",
-          answer: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-        },
-        {
-          id: "faq-2",
-          question: "Lorem ipsum consectetur?",
-          answer: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-        },
-      ],
-    },
-    contact: {
-      title: "Contacto",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      title: "Sobre mí",
+      lead: "Soy desarrollador fullstack con foco en frontend y curiosidad por cómo las personas interactúan con la tecnología.",
+      story: {
+        title: "Humano por diseño.", eyebrow: "Perfil interactivo", figure: "Retrato dot-matrix",
+        resumeLabel: "Perfil profesional", viewResume: "Ver currículum", downloadResume: "Descargar CV (PDF)", newTab: "abre en una pestaña nueva",
+        chapter: "Capítulo", scrollHint: "Desplázate para explorar", continueToContact: "Siguiente — Contacto",
+
+        chapters: [
+          { id: "origin", label: "Origen", title: "La curiosidad fue el comienzo.", description: "Mientras estudiaba Medicina, creé tarjetas interactivas para repasar procedimientos y medicamentos. Resolver una necesidad propia me mostró el potencial del software." },
+          { id: "intention", label: "Intención", title: "Entender antes de construir.", description: "Antes de escribir código, busco comprender qué necesitan hacer las personas. Construyo interfaces que simplifican tareas complejas sin añadir fricción innecesaria." },
+          { id: "practice", label: "Práctica", title: "Construir. Aprender. Mejorar.", description: "Transformo ideas en software funcional, comparto versiones tempranas y aprendo del feedback. Cuando encuentro dificultades, comunico lo que he intentado y aprovecho lo aprendido para mejorar." },
+        ],
+      },
     },
     motionPreference: {
       label: "Movimiento",

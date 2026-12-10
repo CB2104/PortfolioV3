@@ -14,7 +14,7 @@ import { anatomyCopy } from "./engineering-lab/interface-anatomy";
 import { motionStudyCopy } from "./engineering-lab/motion-study";
 import { qualityGatesCopy } from "./engineering-lab/quality-gates";
 import type { CapabilityContent, DossierCapabilityEvidence } from "../../content/types";
-import type { Locale } from "../../i18n/locales";
+import type { Locale } from "@/i18n";
 import styles from "./CapabilitiesSection.module.css";
 
 function Evidence({ evidence, locale, primary = false }: { evidence: DossierCapabilityEvidence; locale: Locale; primary?: boolean }) {

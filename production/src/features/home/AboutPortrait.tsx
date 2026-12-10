@@ -1,252 +1,284 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, useSyncExternalStore, type Ref } from "react";
 import { useMotionPreference } from "../../components/ui/MotionPreferenceProvider";
-import { createParticleInteraction } from "../particles/particle-interaction";
-import { createParticlePointerInput } from "../particles/particle-pointer-input";
+import { getAboutBustPreviewMode, isAboutScreenGridRequested } from "./about-bust-preview";
+import { ABOUT_STACKED_GAZES, type AboutGazes } from "./about-story-motion";
+import { createAboutVideoScrubber } from "./about-video-scrubber";
 import styles from "./AboutSection.module.css";
 
-type AboutPointFile = {
-  sets: { person: [number, number, number][] };
+const videoSource = "/about/portrait-dot-matrix-v1.mp4";
+const videoPoster = "/about/portrait-dot-matrix-v1.png";
+const fallbackPoster = "/about/368.webp";
+const mobilePortraitQuery = "(orientation: portrait) and (max-width: 600px) and (pointer: coarse)";
+
+type Renderer = "preview" | "mobile" | "video";
+
+function subscribeToPreviewMode() {
+  return () => {};
+}
+
+function getServerPreviewMode() {
+  return process.env.NODE_ENV === "development" ? undefined : null;
+}
+
+function subscribeToMobilePortrait(listener: () => void) {
+  const media = window.matchMedia(mobilePortraitQuery);
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
+
+function getMobilePortrait() {
+  return window.matchMedia(mobilePortraitQuery).matches;
+}
+
+function getServerMobilePortrait() {
+  return null;
+}
+
+export type AboutPortraitHandle = {
+  setStoryProgress: (progress: number | null, source?: "selection") => void;
+  setGazeTargets: (targets: AboutGazes) => void;
 };
 
-export function AboutPortrait({ locale }: { locale: "es" | "en" }) {
+export function AboutPortrait({ locale, entranceComplete, ref }: {
+  locale: "es" | "en";
+  entranceComplete: boolean;
+  ref?: Ref<AboutPortraitHandle>;
+}) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState(false);
+  const posterRef = useRef<HTMLImageElement>(null);
+  const [readyRenderer, setReadyRenderer] = useState<Renderer | null>(null);
+  const [failedPosters, setFailedPosters] = useState<string[]>([]);
+  const previewMode = useSyncExternalStore(subscribeToPreviewMode, getAboutBustPreviewMode, getServerPreviewMode);
+  const mobilePortrait = useSyncExternalStore(subscribeToMobilePortrait, getMobilePortrait, getServerMobilePortrait);
   const { reducedMotion } = useMotionPreference();
+  const renderer: Renderer | null = reducedMotion || previewMode === undefined || mobilePortrait === null
+    ? null : previewMode ? "preview" : mobilePortrait ? "mobile" : "video";
+  const alt = locale === "es" ? "Retrato de César Bastidas" : "Portrait of César Bastidas";
+  const primaryPoster = previewMode ? "/about/736.webp" : videoPoster;
+  const posterSource = [primaryPoster, fallbackPoster].find((source) => !failedPosters.includes(source));
+  const storyProgress = useRef<number | null>(null);
+  const gazeTargets = useRef<AboutGazes>(ABOUT_STACKED_GAZES);
+  const applyStory = useRef<((source?: "selection") => void) | null>(null);
+  const originPlayed = useRef(false);
+  const markPosterFailed = useCallback((source: string) => {
+    setFailedPosters((failed) => failed.includes(source) ? failed : [...failed, source]);
+  }, []);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    const poster = posterRef.current;
+    if (!posterSource || !poster?.complete || poster.naturalWidth > 0) return;
+    // A request can fail before React attaches the image error handler.
+    const frame = requestAnimationFrame(() => markPosterFailed(posterSource));
+    return () => cancelAnimationFrame(frame);
+  }, [markPosterFailed, posterSource]);
+
+  useImperativeHandle(ref, () => ({
+    setStoryProgress(progress, source) {
+      if (storyProgress.current === progress && !source) return;
+      storyProgress.current = progress;
+      applyStory.current?.(source);
+    },
+    setGazeTargets(targets) {
+      gazeTargets.current = targets;
+      applyStory.current?.();
+    },
+  }), []);
+
+  useEffect(() => {
+    if (renderer !== "preview" || !previewMode || !entranceComplete) return;
     const stage = stageRef.current;
     const canvas = canvasRef.current;
     if (!stage || !canvas) return;
 
-    let disposed = false;
-    let cleanup = () => {};
     const controller = new AbortController();
+    let disposePreview = () => {};
 
-    async function initialize() {
+    const initialize = async () => {
       try {
-        const [THREE, response] = await Promise.all([
-          import("three"),
-          fetch("/about/points.json", { signal: controller.signal }),
-        ]);
-        if (!response.ok) throw new Error("About points unavailable");
-        const data = (await response.json()) as AboutPointFile;
-        if (disposed || !stage || !canvas) return;
+        const { createAboutBustLifecycle, loadAboutBustPreview } = await import("./about-bust-lifecycle");
+        if (controller.signal.aborted) return;
+        const { bust, source, surface, toneStatus } = await loadAboutBustPreview(previewMode, controller.signal);
+        if (controller.signal.aborted) return;
+        const screenGrid = source === "photo-tone" && isAboutScreenGridRequested();
 
-        const renderer = new THREE.WebGLRenderer({
-          canvas,
-          antialias: true,
-          alpha: false,
+        const preview = createAboutBustLifecycle({
+          stage, canvas, bust, surface, screenGrid,
+          progress: storyProgress.current ?? 0,
+          gazes: gazeTargets.current,
+          onReady: (ready) => { if (!controller.signal.aborted) setReadyRenderer(ready ? "preview" : null); },
         });
-        const scene = new THREE.Scene();
-        const camera = new THREE.Camera();
-        renderer.setClearColor(0x080808);
-        renderer.setPixelRatio(2);
-
-        const points = data.sets.person;
-        const positions = new Float32Array(points.length * 3);
-        const sizes = new Float32Array(points.length);
-        const rest = new Float32Array(points.length * 3);
-        const interaction = createParticleInteraction(points.length, 1);
-        const imageSpan = 1254 * 1.1;
-
-        points.forEach(([x, y, diameter], index) => {
-          const u = 0.5 + (x - 720) / imageSpan;
-          const v = 0.5 + (y - 627) / imageSpan;
-          rest[index * 3] = u;
-          rest[index * 3 + 1] = v;
-          positions[index * 3] = u;
-          positions[index * 3 + 1] = v;
-          sizes[index] = diameter / imageSpan;
-        });
-
-        const geometry = new THREE.BufferGeometry();
-        const positionAttribute = new THREE.BufferAttribute(positions, 3);
-        positionAttribute.setUsage(THREE.DynamicDrawUsage);
-        geometry.setAttribute("position", positionAttribute);
-        geometry.setAttribute("pointSize", new THREE.BufferAttribute(sizes, 1));
-        const material = new THREE.ShaderMaterial({
-          uniforms: {
-            stageSize: { value: new THREE.Vector2(1, 1) },
-            imageOrigin: { value: new THREE.Vector2(0, 0) },
-            imageSide: { value: 1 },
-            pixelRatio: { value: renderer.getPixelRatio() },
-          },
-          vertexShader: `
-            attribute float pointSize;
-            uniform vec2 stageSize;
-            uniform vec2 imageOrigin;
-            uniform float imageSide;
-            uniform float pixelRatio;
-            void main() {
-              vec2 pixel = imageOrigin + position.xy * imageSide;
-              gl_Position = vec4(pixel.x / stageSize.x * 2.0 - 1.0,
-                                 1.0 - pixel.y / stageSize.y * 2.0, 0.0, 1.0);
-              gl_PointSize = max(1.0, pointSize * imageSide * pixelRatio * 1.22);
-            }
-          `,
-          fragmentShader: `
-            void main() {
-              float distanceFromCenter = length(gl_PointCoord - vec2(0.5));
-              float alpha = 1.0 - smoothstep(0.42, 0.5, distanceFromCenter);
-              if (alpha <= 0.0) discard;
-              gl_FragColor = vec4(vec3(0.933), alpha);
-            }
-          `,
-          transparent: true,
-          depthWrite: false,
-        });
-        const cloud = new THREE.Points(geometry, material);
-        cloud.frustumCulled = false;
-        scene.add(cloud);
-
-        let width = 1;
-        let height = 1;
-        let side = 1;
-        let originX = 0;
-        let originY = 0;
-        let visible = false;
-        let frame = 0;
-        let interacting = false;
-        let contextLost = false;
-
-        const draw = () => renderer.render(scene, camera);
-        const resize = () => {
-          width = stage.clientWidth;
-          height = stage.clientHeight;
-          if (!width || !height) return;
-          side = Math.max(width, height) * 1.1;
-          originX = (width - side) / 2 + width * 0.05;
-          originY = height - side + side * 0.04;
-          renderer.setSize(width, height, false);
-          material.uniforms.stageSize.value.set(width, height);
-          material.uniforms.imageOrigin.value.set(originX, originY);
-          material.uniforms.imageSide.value = side;
-          if (visible && !document.hidden) draw();
-        };
-
-        const canInteract = () => !disposed && visible && !document.hidden && !contextLost;
-        const schedule = () => {
-          if (canInteract() && !frame && (input.hasPending || interacting)) frame = requestAnimationFrame(tick);
-        };
-        const tick = (now: number) => {
-          frame = 0;
-          if (!canInteract()) return;
-          const samples = input.drain();
-          if (samples.length) {
-            const bounds = stage.getBoundingClientRect();
-            const contacts = samples.map(({ x, y }) => ({
-              x: (x - bounds.left - originX) / side,
-              y: (y - bounds.top - originY) / side,
-            }));
-            if (interaction.moveMany(rest, sizes, contacts, 1, now)) interacting = true;
-          }
-          if (!interacting) return;
-          interacting = interaction.advance(now, positions, rest, 1);
-          positionAttribute.needsUpdate = true;
-          draw();
-          schedule();
-        };
-        const input = createParticlePointerInput({ stage, signal: controller.signal, canInteract, schedule });
-        const reset = () => {
-          input.clear();
-          if (frame) cancelAnimationFrame(frame);
-          frame = 0;
-          interacting = false;
-          interaction.reset();
-          positions.set(rest);
-          positionAttribute.needsUpdate = true;
-        };
-        const observer = new IntersectionObserver(([entry]) => {
-          visible = entry.isIntersecting;
-          if (!visible) reset();
-          else if (!document.hidden) draw();
-        });
-        const onVisibilityChange = () => {
-          if (document.hidden) reset();
-          else if (visible) draw();
-        };
-        const onContextLost = (event: Event) => {
-          event.preventDefault();
-          contextLost = true;
-          setReady(false);
-          reset();
-        };
-        const resizeObserver = new ResizeObserver(resize);
-        resizeObserver.observe(stage);
-        observer.observe(stage);
-        document.addEventListener("visibilitychange", onVisibilityChange);
-        canvas.addEventListener("webglcontextlost", onContextLost);
-        resize();
-        draw();
-        if (!disposed) setReady(true);
-
-        cleanup = () => {
-          observer.disconnect();
-          resizeObserver.disconnect();
-          document.removeEventListener("visibilitychange", onVisibilityChange);
-          canvas.removeEventListener("webglcontextlost", onContextLost);
-          reset();
-          geometry.dispose();
-          material.dispose();
-          renderer.dispose();
-        };
+        disposePreview = preview.dispose;
+        applyStory.current = () => preview.setStory(storyProgress.current ?? 0, gazeTargets.current);
+        stage.dataset.aboutBustSource = source;
+        if (toneStatus) stage.dataset.aboutBustToneReview = toneStatus;
+        if (screenGrid) stage.dataset.aboutBustGrid = "screen";
       } catch {
-        if (!disposed) setReady(false);
+        if (!controller.signal.aborted) setReadyRenderer(null);
       }
-    }
-    const initializationObserver = new IntersectionObserver(
-      (entries) => {
-        if (disposed || !entries.some((entry) => entry.isIntersecting)) {
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      void initialize();
+    }, { rootMargin: "300px" });
+    observer.observe(stage);
+
+    return () => {
+      observer.disconnect();
+      controller.abort();
+      disposePreview();
+      delete stage.dataset.aboutBustSource;
+      delete stage.dataset.aboutBustToneReview;
+      delete stage.dataset.aboutBustGrid;
+      applyStory.current = null;
+      setReadyRenderer(null);
+    };
+  }, [entranceComplete, previewMode, renderer]);
+
+  useEffect(() => {
+    if (renderer !== "mobile" || !entranceComplete) return;
+    const stage = stageRef.current;
+    const canvas = canvasRef.current;
+    if (!stage || !canvas) return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    let disposeMobile = () => {};
+
+    const initialize = async () => {
+      try {
+        const { createAboutMobilePortrait } = await import("./about-mobile-portrait");
+        if (signal.aborted) return;
+        const mobile = await createAboutMobilePortrait({
+          stage, canvas, signal,
+          getProgress: () => storyProgress.current ?? 0,
+          takeOriginEntrance() {
+            if (originPlayed.current) return false;
+            originPlayed.current = true;
+            return true;
+          },
+          onReady: (ready) => { if (!signal.aborted) setReadyRenderer(ready ? "mobile" : null); },
+        });
+        if (!mobile) return;
+        if (signal.aborted) {
+          mobile.dispose();
           return;
         }
+        disposeMobile = mobile.dispose;
+        applyStory.current = (source) => mobile.setStory(storyProgress.current ?? 0, source === "selection");
+      } catch {
+        if (!signal.aborted) setReadyRenderer(null);
+      }
+    };
 
-        initializationObserver.disconnect();
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      void initialize();
+    }, { rootMargin: "300px" });
+    observer.observe(stage);
 
-        void initialize();
-      },
-      {
-        rootMargin: "300px",
-        threshold: 0,
-      },
-    );
+    return () => {
+      observer.disconnect();
+      controller.abort();
+      disposeMobile();
+      applyStory.current = null;
+      setReadyRenderer(null);
+    };
+  }, [entranceComplete, renderer]);
 
-    initializationObserver.observe(stage);
+  useEffect(() => {
+    if (renderer !== "video" || !entranceComplete) return;
+    const stage = stageRef.current;
+    const element = videoRef.current;
+    if (!stage || !element) return;
+    const video = element;
+
+    let near = false;
+    let loaded = false;
+    let disposed = false;
+    const scrubber = createAboutVideoScrubber(video, (ready) => setReadyRenderer(ready ? "video" : null));
+    const updateActivity = () => scrubber.setActive(near && !document.hidden);
+    scrubber.setProgress(storyProgress.current ?? 0);
+    applyStory.current = () => scrubber.setProgress(storyProgress.current ?? 0);
+
+    // Keep the observer alive: prefetch near About, suspend seeks when distant.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (disposed) return;
+      near = entry.isIntersecting;
+      if (near && !loaded) {
+        loaded = true;
+        video.preload = "auto";
+        video.src = videoSource;
+        video.load();
+      }
+      updateActivity();
+    }, { rootMargin: "300px" });
+    observer.observe(stage);
+    document.addEventListener("visibilitychange", updateActivity);
 
     return () => {
       disposed = true;
-      initializationObserver.disconnect();
-      controller.abort();
-      cleanup();
-      setReady(false);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", updateActivity);
+      scrubber.dispose();
+      video.removeAttribute("src");
+      video.preload = "none";
+      video.load();
+      applyStory.current = null;
+      setReadyRenderer(null);
     };
-  }, [reducedMotion]);
+  }, [entranceComplete, renderer]);
+
+  const portraitReady = renderer !== null && readyRenderer === renderer;
+  const usesCanvas = renderer === "preview" || renderer === "mobile";
 
   return (
-    <div ref={stageRef} className={styles.portrait} data-particle-interactive={ready && !reducedMotion}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/about/736.webp"
-        alt={
-          locale === "es"
-            ? "Retrato de César Bastidas"
-            : "Portrait of César Bastidas"
-        }
-        width={736}
-        height={736}
-        loading="lazy"
-        decoding="async"
-        className={styles.image}
-      />
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className={styles.canvas}
-        data-ready={ready && !reducedMotion}
-      />
+    <div
+      ref={stageRef}
+      className={styles.portrait}
+      data-about-portrait=""
+      data-particle-interactive={usesCanvas && portraitReady}
+    >
+      {posterSource ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={posterSource}
+          ref={posterRef}
+          src={posterSource}
+          alt={alt}
+          width={600}
+          height={600}
+          loading="lazy"
+          decoding="async"
+          className={styles.image}
+          onError={() => markPosterFailed(posterSource)}
+        />
+      ) : portraitReady ? (
+        <span className={styles.srOnly} role="img" aria-label={alt} />
+      ) : (
+        <span className={styles.portraitUnavailable}>
+          {locale === "es" ? "Retrato no disponible" : "Portrait unavailable"}
+        </span>
+      )}
+      {usesCanvas ? (
+        <canvas key={renderer} ref={canvasRef} aria-hidden="true" className={styles.canvas} data-ready={portraitReady} />
+      ) : renderer === "video" ? (
+        <video
+          ref={videoRef}
+          muted
+          playsInline
+          preload="none"
+          aria-hidden="true"
+          className={styles.canvas + " " + styles.video}
+          data-ready={portraitReady}
+        />
+      ) : null}
     </div>
   );
 }

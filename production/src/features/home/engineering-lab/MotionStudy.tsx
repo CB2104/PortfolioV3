@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import type { Locale } from "../../../i18n/locales";
+import type { Locale } from "@/i18n";
 import { useMotionPreference } from "../../../components/ui/MotionPreferenceProvider";
 import { contacts, durationMs, getMotionPhase, motionStudyCopy as copy, pointCount, returnStartMs, sampleMotionStudy } from "./motion-study";
 import styles from "./MotionStudy.module.css";

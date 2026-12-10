@@ -17,14 +17,16 @@
 .intro, .section, .toolbarSection { padding-inline: var(--archive-padding); border-bottom: 1px solid transparent; position: relative; }
 .intro { padding-block: clamp(1.5rem, 3.5vw, 3.25rem) clamp(1.25rem, 2.6vw, 2rem); }
 .section { padding-block: clamp(1.25rem, 2.8vw, 2.5rem); }
-.meta, .sectionTitle, .notice, .tags, .fieldLabel, .chips, .resultCount, .matchCount, .pending, .conceptLabel, .reset, .emptyReset { font-family: var(--font-geist-mono), monospace; font-size: 0.72rem; line-height: 1.5; }
+.meta, .sectionTitle, .notice, .tags, .fieldLabel, .chips, .resultCount, .matchCount, .entryType, .reset, .emptyReset { font-family: var(--font-geist-mono), monospace; font-size: 0.72rem; line-height: 1.5; }
 .meta, .notice { color: var(--archive-muted); text-transform: uppercase; }
 .intro h1 { max-width: 19ch; margin-block: 0.65rem; font-size: clamp(2.6rem, 6.5vw, 6rem); font-weight: 650; letter-spacing: -0.065em; line-height: 0.98; overflow-wrap: anywhere; }
 .description { max-width: 65ch; font-size: clamp(1rem, 1.5vw, 1.25rem); color: var(--archive-muted); line-height: 1.5; }
 .notice { margin-top: 1.05rem; }
 .toolbarSection { padding-block: 1.25rem 1rem; }
-.toolbar { display: grid; gap: 1rem; }
-.searchRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.3fr); gap: 1rem; }
+.toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.3fr); gap: 1rem; }
+.filterOptions { display: contents; }
+.mobileFilterToggle { display: none; }
+.filterGroup, .toolbarBottom { grid-column: 1 / -1; }
 .searchField, .sortField { display: grid; gap: 0.4rem; min-width: 0; }
 .fieldLabel { font-weight: 650; text-transform: uppercase; }
 .searchInput { min-height: 46px; display: flex; align-items: center; border: 1px solid #777; padding-inline: 0.75rem; gap: 0.65rem; }
@@ -51,7 +53,6 @@
 .media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #e1e3e4; }
 .media img { object-fit: contain; }
 .artwork { display: block; width: 100%; height: 100%; }
-.conceptLabel { position: absolute; inset: auto 0 0 auto; padding: 0.25rem 0.5rem; color: #fff; background: #111; text-transform: uppercase; font-size: 0.62rem; }
 .cardCopy { display: flex; flex-direction: column; flex: 1; gap: 0.65rem; padding-block: 0.85rem 1.15rem; }
 .cardMeta { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.35rem 0.7rem; }
 .matchCount { color: var(--archive-ink); font-weight: 650; }
@@ -61,14 +62,33 @@
 .tags { display: flex; gap: 0.35rem; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; }
 .tags li { border: 1px solid var(--archive-rule); padding: 0.2rem 0.45rem; overflow-wrap: anywhere; }
 .tags .tagMatch { border-color: var(--archive-ink); background: var(--archive-ink); color: var(--archive-paper); }
-.pending { color: var(--archive-muted); margin-top: auto; padding-top: 0.5rem; }
+.entryType { color: var(--archive-muted); margin-top: auto; padding-top: 0.5rem; }
 .empty { min-height: 12rem; display: grid; place-content: center; justify-items: start; gap: 0.75rem; border: 1px solid var(--archive-rule); padding: 1.5rem; color: var(--archive-muted); }
 .emptyTitle { font-size: clamp(1.4rem, 3vw, 2rem); color: var(--archive-ink); font-weight: 650; letter-spacing: -0.04em; }
 .emptyReset { background: var(--archive-ink); color: var(--archive-paper); font-family: var(--font-geist-mono), monospace; font-size: 0.72rem; }
 .toolbar button:focus-visible, .sortField select:focus-visible, .emptyReset:focus-visible { outline: 2px solid var(--archive-ink); outline-offset: 2px; }
 @media (max-width: 800px), (max-height: 500px) { .main { margin-inline-start: 0; } }
 @media (max-width: 800px) { .grid, .featuredCard { grid-template-columns: minmax(0, 1fr); } .featuredCard { gap: 0; padding-bottom: 0; } }
-@media (max-width: 540px) { .searchRow { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; } .toolbarBottom { justify-content: flex-start; } }
+@media (max-width: 540px) {
+  .toolbar { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .mobileFilterToggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding-inline: 0.75rem;
+    border: 1px solid #777;
+    background: transparent;
+    color: var(--archive-ink);
+    cursor: pointer;
+    font: 0.72rem var(--font-geist-mono), monospace;
+  }
+  .filterOptions { display: none; }
+  .filterOptions[data-open="true"] { display: grid; gap: 0.75rem; min-width: 0; }
+  .toolbarBottom { justify-content: flex-start; }
+  .toolbarBottom:has(.reset:disabled) { display: none; }
+}
 
 
 /* PE-02.C — Progressive enhancement; static presentation is the default. */
@@ -132,3 +152,15 @@
 @media (prefers-reduced-motion: reduce) {
   .page[data-archive-motion="system"] :is(.expand, .reset, .emptyReset) span { transform: none; }
 }
+
+
+/* PE-03.A — Preview overlay. The poster stays mounted until the first frame. */
+.previewPoster, .previewVideo, .previewPosterFallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.previewPoster, .previewPosterFallback { z-index: 1; background: #e1e3e4; }
+.previewPosterFallback { display: grid; place-items: center; color: var(--archive-muted); background: #e1e3e4; font: 0.72rem var(--font-geist-mono), monospace; text-align: center; }
+.previewVideo { pointer-events: none; }
+.media[data-preview-state="playing"] .previewPoster, .media[data-preview-state="playing"] .previewPosterFallback { opacity: 0; }
+.previewControls { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.75rem; min-height: 44px; }
+.previewButton { display: inline-flex; gap: 0.45rem; align-items: center; min-height: 44px; padding: 0.35rem 0.25rem; border: 0; background: transparent; color: var(--archive-ink); font: 0.72rem var(--font-geist-mono), monospace; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.previewButton:focus-visible { outline: 2px solid var(--archive-ink); outline-offset: 2px; }
+.previewStatus { color: var(--archive-muted); font: 0.72rem var(--font-geist-mono), monospace; }

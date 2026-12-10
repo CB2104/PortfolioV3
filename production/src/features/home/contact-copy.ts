@@ -1,4 +1,5 @@
-import type { Locale } from "../../i18n/locales";
+import type { Locale } from "@/i18n";
+import type { ContactIntent } from "./contact-fields";
 
 // Preserve the contact information already displayed in Polish 06.
 // Confirm these destinations before public deployment.
@@ -9,9 +10,6 @@ export const contactChannels = {
     { label: "GitHub", href: "https://github.com/CB2104" },
   ],
 } as const;
-
-export const contactIntents = ["role", "project", "other"] as const;
-export type ContactIntent = (typeof contactIntents)[number];
 
 type ContactCopy = {
   title: string;
@@ -28,9 +26,15 @@ type ContactCopy = {
   name: string;
   email: string;
   message: string;
-  previewNotice: string;
-  previewAction: string;
-  previewResult: string;
+  website: string;
+  sendAction: string;
+  retryAction: string;
+  sending: string;
+  sent: string;
+  invalid: string;
+  rateLimited: string;
+  unavailable: string;
+  failed: string;
 };
 
 export const contactCopy = {
@@ -53,9 +57,15 @@ export const contactCopy = {
     name: "Name",
     email: "Email",
     message: "Message",
-    previewNotice: "Preview only — sending is not enabled. Use the direct email link to get in touch.",
-    previewAction: "Preview message",
-    previewResult: "The fields are valid. No message has been sent.",
+    website: "Company website",
+    sendAction: "Send message",
+    retryAction: "Try again",
+    sending: "Sending…",
+    sent: "Message sent. Thanks for getting in touch.",
+    invalid: "Check your name, email address and message, then try again.",
+    rateLimited: "Please wait a moment and try again.",
+    unavailable: "The form is temporarily unavailable. You can use the direct email link.",
+    failed: "I couldn’t confirm delivery. Try again or use the direct email link.",
   },
   es: {
     title: "Contacto",
@@ -76,8 +86,14 @@ export const contactCopy = {
     name: "Nombre",
     email: "Correo electrónico",
     message: "Mensaje",
-    previewNotice: "Vista previa: el envío aún no está habilitado. Utiliza el enlace de correo directo para contactarme.",
-    previewAction: "Validar borrador",
-    previewResult: "Los campos son válidos. No se ha enviado ningún mensaje.",
+    website: "Sitio web de la empresa",
+    sendAction: "Enviar mensaje",
+    retryAction: "Reintentar",
+    sending: "Enviando…",
+    sent: "Mensaje enviado. Gracias por escribirme.",
+    invalid: "Revisa tu nombre, correo electrónico y mensaje, e inténtalo de nuevo.",
+    rateLimited: "Espera un momento y vuelve a intentarlo.",
+    unavailable: "El formulario no está disponible en este momento. Puedes usar el enlace de correo directo.",
+    failed: "No se pudo confirmar el envío. Inténtalo de nuevo o usa el enlace de correo directo.",
   },
 } satisfies Record<Locale, ContactCopy>;

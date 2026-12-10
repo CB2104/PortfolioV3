@@ -1,0 +1,177 @@
+.launcher {
+  position: fixed;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  z-index: 19;
+  min-height: 44px;
+  padding: .65rem .9rem;
+  border: 1px solid #fff;
+  background: #121212;
+  color: #fff;
+  font: 600 .875rem/1.2 var(--font-geist-sans, sans-serif);
+  box-shadow: 0 0 0 1px #121212;
+  cursor: pointer;
+}
+
+.launcher:hover {
+  background: #343434;
+}
+
+.dialog {
+  position: fixed;
+  inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
+  margin: 0;
+  width: min(26rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: min(36rem, calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #fff;
+  background: #121212;
+  color: #fff;
+  font: 400 .9375rem/1.5 var(--font-geist-sans, sans-serif);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / .55);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  min-height: 3.5rem;
+  padding: .25rem .5rem .25rem 1rem;
+  border-bottom: 1px solid #595959;
+}
+
+.header h2 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.close {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: 400 1.5rem/1 sans-serif;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: #343434;
+}
+
+.body {
+  display: grid;
+  gap: .875rem;
+  padding: 1rem;
+}
+
+.intro, .privacy {
+  color: #dedede;
+}
+
+.privacy {
+  font-size: .8125rem;
+}
+
+.reply {
+  display: grid;
+  justify-items: start;
+  gap: .5rem;
+  padding: .75rem;
+  background: #252525;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reply:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  list-style: none;
+}
+
+.links a {
+  display: inline-block;
+  padding-block: .25rem;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.form {
+  display: grid;
+  justify-items: start;
+  gap: .5rem;
+}
+
+.form label {
+  font-weight: 600;
+}
+
+.form textarea {
+  width: 100%;
+  min-height: 4.5rem;
+  padding: .625rem;
+  resize: vertical;
+  border: 1px solid #9c9c9c;
+  border-radius: 0;
+  background: #fff;
+  color: #121212;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.send {
+  min-height: 44px;
+  padding: .5rem .875rem;
+  border: 1px solid #fff;
+  background: #fff;
+  color: #121212;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.send:not(:disabled):hover {
+  background: #ddd;
+}
+
+.send:disabled {
+  opacity: .65;
+  cursor: default;
+}
+
+.launcher:focus-visible,
+.dialog :is(button, a, textarea):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .dialog {
+    inset-inline-start: max(.625rem, env(safe-area-inset-left));
+    inset-inline-end: max(.625rem, env(safe-area-inset-right));
+    width: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .launcher:focus-visible,
+  .dialog :is(button, a, textarea):focus-visible {
+    outline-color: Highlight;
+  }
+}

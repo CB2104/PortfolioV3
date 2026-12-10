@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Locale } from "../../i18n/locales";
+import type { Locale } from "@/i18n";
 import { useMotionPreference } from "../../components/ui/MotionPreferenceProvider";
 import { contactChannels, contactCopy } from "./contact-copy";
 import styles from "./ContactSection.module.css";

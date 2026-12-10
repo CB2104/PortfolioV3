@@ -23,6 +23,7 @@ export function Preloader() {
   const gridRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLSpanElement>(null);
+  const counterRef = useRef<HTMLSpanElement>(null);
 
   const finishEntrance = useCallback((): void => {
     completeEntrance();
@@ -36,9 +37,11 @@ export function Preloader() {
       const grid = gridRef.current;
       const marker = markerRef.current;
       const logo = logoRef.current;
+      const counter = counterRef.current;
 
-      if (!root || !background || !grid || !marker || !logo) {
-        return;
+      if (!root || !background || !grid || !marker || !logo || !counter) {
+        const frameId = window.requestAnimationFrame(finishEntrance);
+        return () => window.cancelAnimationFrame(frameId);
       }
 
       // Respetar la preferencia de movimiento del portfolio.
@@ -69,19 +72,27 @@ export function Preloader() {
         }
       };
 
-      const timeline = createPreloaderTimeline({
-        root,
-        background,
-        gridContainer: grid,
-        marker,
-        logo,
-        onComplete: completeSafely,
-      });
+      let timeline: gsap.core.Timeline;
+      try {
+        timeline = createPreloaderTimeline({
+          root,
+          background,
+          gridContainer: grid,
+          marker,
+          counter,
+          logo,
+          onComplete: completeSafely,
+        });
+      } catch (error) {
+        console.error("[site-entrance] Animation initialization failed", error);
+        grid.replaceChildren();
+        const frameId = window.requestAnimationFrame(completeSafely);
+        return () => { disposed = true; window.cancelAnimationFrame(frameId); };
+      }
 
-      // Evitar desalineaciones si cambia el ancho.
-      // Los cambios de altura por barras móviles no la cancelan.
+      // Do not leave an incorrectly sized overlay after viewport changes.
       const handleResize = (): void => {
-        if (root.clientWidth === width) return;
+        if (root.clientWidth === width && root.clientHeight === height) return;
 
         timeline.kill();
         completeSafely();
@@ -91,9 +102,17 @@ export function Preloader() {
         passive: true,
       });
 
+      const handleVisibility = () => {
+        if (!document.hidden) return;
+        timeline.kill();
+        completeSafely();
+      };
+      document.addEventListener("visibilitychange", handleVisibility);
+      const watchdog = window.setTimeout(completeSafely, 7000);
       return () => {
         disposed = true;
-
+        window.clearTimeout(watchdog);
+        document.removeEventListener("visibilitychange", handleVisibility);
         window.removeEventListener("resize", handleResize);
         timeline.kill();
         grid.replaceChildren();
@@ -121,11 +140,10 @@ export function Preloader() {
     >
       <div ref={backgroundRef} className={styles.background} />
 
-      <span className={styles.wordmark}>THE CESAR TIMES</span>
-
       <div ref={gridRef} className={styles.grid} />
 
       <div ref={markerRef} className={styles.marker}>
+        <span ref={counterRef}>0%</span>
         <span ref={logoRef} className={styles.logoBadge}>
           CB
         </span>

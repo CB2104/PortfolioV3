@@ -1,23 +1,22 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { createKineticReveal, MENU_REVEAL_TIMING } from "../ui/kinetic-reveal";
+import Link from "./page-transition/TransitionLink";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useMotionPreference } from "../ui/MotionPreferenceProvider";
-import kineticStyles from "../ui/KineticReveal.module.css";
-import styles from "./Header.module.css";
 import { MotionPreferenceControl } from "../ui/MotionPreferenceControl";
+import type { NavigationGroup } from "./site-navigation";
+import { createMobileNavigationController, type MobileMenuPhase } from "./mobile-navigation-controller";
+import { MOBILE_QUERY } from "./mobile-navigation-motion";
+import headerStyles from "./Header.module.css";
+import styles from "./MobileNavigation.module.css";
 
 type MobileNavigationProps = {
-  links?: readonly { href: string; label: string; current?: boolean }[];
+  groups: readonly NavigationGroup[];
+  alternateLanguage: { href: string; locale: "en" | "es"; label: string };
   labels: {
     navigation: string;
     menu: string;
     close: string;
-    work: string;
-    expertise: string;
-    about: string;
-    contact: string;
     motionPreference: {
       label: string;
       system: string;
@@ -27,135 +26,123 @@ type MobileNavigationProps = {
   };
 };
 
-export function MobileNavigation({ labels, links }: MobileNavigationProps) {
-  const navigationLinks: readonly { href: string; label: string; current?: boolean }[] = links ?? [
-    { href: "#work", label: labels.work },
-    { href: "#capabilities", label: labels.expertise },
-    { href: "#about", label: labels.about },
-    { href: "#contact", label: labels.contact },
-  ];
-  const [isOpen, setIsOpen] = useState(false);
+export function MobileNavigation({ labels, groups, alternateLanguage }: MobileNavigationProps) {
+  const [phase, setPhase] = useState<MobileMenuPhase>("closed");
   const { reducedMotion } = useMotionPreference();
-  const navRef = useRef<HTMLElement>(null);
-  const finishRevealRef = useRef<() => void>(() => {});
-  const playedRef = useRef(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const controllerRef = useRef<ReturnType<typeof createMobileNavigationController> | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-
-    if (isOpen && !dialog.open) dialog.showModal();
-    if (!isOpen && dialog.open) dialog.close();
-  }, [isOpen]);
+    const controller = createMobileNavigationController(dialog, setPhase);
+    controllerRef.current = controller;
+    const media = window.matchMedia(MOBILE_QUERY);
+    const onResize = () => {
+      if (!media.matches) controller.close(true);
+      else controller.refreshLayout(); // Height-only changes must not finish the opening.
+    };
+    const onHistory = () => controller.close(true);
+    const onVisibility = () => { if (document.hidden) controller.settleTransition(); };
+    media.addEventListener("change", onResize);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("popstate", onHistory);
+    document.addEventListener("visibilitychange", onVisibility);
+    document.fonts.addEventListener("loadingdone", controller.refreshLayout);
+    return () => {
+      media.removeEventListener("change", onResize);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("popstate", onHistory);
+      document.removeEventListener("visibilitychange", onVisibility);
+      document.fonts.removeEventListener("loadingdone", controller.refreshLayout);
+      controllerRef.current = null;
+      controller.dispose();
+    };
+  }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
+    controllerRef.current?.setReducedMotion(reducedMotion);
+  }, [reducedMotion]);
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) {
-      playedRef.current = false;
-      return;
-    }
-    if (playedRef.current) return;
-    playedRef.current = true;
-    const nav = navRef.current;
-    if (!nav || !dialogRef.current?.open || reducedMotion || document.hidden) return;
-    const controllers = Array.from(nav.querySelectorAll<HTMLElement>("[data-menu-reveal]")).map((link) => {
-      const controller = createKineticReveal(link, false, { timing: MENU_REVEAL_TIMING });
-      controller.onFrame({ from: 1, to: 1, progress: 1 });
-      return controller;
-    });
-    const finish = () => controllers.forEach((controller) => controller.dispose());
-    finishRevealRef.current = finish;
-    return () => {
-      finish();
-      finishRevealRef.current = () => {};
-    };
-  }, [isOpen, reducedMotion]);
-
+  function openMenu() {
+    if (!window.matchMedia(MOBILE_QUERY).matches) return;
+    controllerRef.current?.setReducedMotion(reducedMotion);
+    controllerRef.current?.open();
+    closeRef.current?.focus({ preventScroll: true });
+  }
   function closeMenu() {
-    finishRevealRef.current();
-    setIsOpen(false);
-    if (dialogRef.current?.open) dialogRef.current.close();
+    controllerRef.current?.close();
+  }
+  function navigate(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Unlock before native anchor scrolling or Next.js navigation. Never delay a destination.
+    controllerRef.current?.close(true);
   }
 
   return (
     <>
       <button
-        ref={triggerRef}
-        className={styles.menuButton}
+        className={headerStyles.menuButton}
         type="button"
         aria-haspopup="dialog"
-        aria-expanded={isOpen}
+        aria-expanded={phase !== "closed"}
         aria-controls="mobile-navigation-dialog"
-        onClick={() => setIsOpen(true)}
+        onClick={openMenu}
       >
-        <span className={styles.menuIcon} aria-hidden="true">
-          ☰
-        </span>
+        <span className={styles.menuIcon} aria-hidden="true"><span /><span /></span>
         {labels.menu}
       </button>
-
       <dialog
         ref={dialogRef}
         id="mobile-navigation-dialog"
-        className={styles.mobileDialog}
+        className={styles.dialog}
         aria-label={labels.navigation}
-        onCancel={() => { finishRevealRef.current(); setIsOpen(false); }}
-        onClose={() => {
-          setIsOpen(false);
-          triggerRef.current?.focus();
-        }}
-        onClick={(event) => {
-          if (event.target === dialogRef.current) closeMenu();
+        onCancel={(event) => { event.preventDefault(); closeMenu(); }}
+        onClose={() => controllerRef.current?.nativeClosed()}
+        onClick={(event) => { if (event.target === event.currentTarget) closeMenu(); }}
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          if (phase === "closing") event.preventDefault();
+          controllerRef.current?.settleTransition();
         }}
       >
-        <div className={styles.mobilePanel}>
+        <div className={styles.panel} data-menu-panel="">
           <div className={styles.dialogHeader}>
-            <span>{labels.navigation}</span>
-            <button
-              className={styles.closeButton}
-              type="button"
-              aria-label={labels.close}
-              autoFocus
-              onClick={closeMenu}
-            >
-              ×
+            <span className={styles.mark} aria-hidden="true">CB</span>
+            <span className={styles.heading}>{labels.navigation}</span>
+            <button ref={closeRef} className={styles.closeButton} type="button"
+              aria-label={phase === "closing" ? labels.menu : labels.close}
+              onClick={phase === "closing" ? openMenu : closeMenu}>
+              <span className={styles.closeIcon} aria-hidden="true"><span /><span /></span>
             </button>
           </div>
-
-          <nav
-            ref={navRef}
-            className={styles.mobileNavigation}
-            onFocusCapture={() => finishRevealRef.current()}
-            aria-label={labels.navigation}
-          >
-            {navigationLinks.map(({ href, label, current }) => {
-              const NavigationLink = href.startsWith("#") ? "a" : Link;
-              return (
-                <NavigationLink key={href} href={href} aria-current={current ? "page" : undefined} className={kineticStyles.root} data-menu-reveal="" onClick={closeMenu}>
-                  <span className={kineticStyles.ink} data-kinetic-item="1">{label}</span>
-                  <span className={kineticStyles.caret} data-kinetic-caret="" aria-hidden="true" hidden />
-                </NavigationLink>
-              );
-            })}
+          <nav className={styles.navigation} aria-label={labels.navigation}>
+            {groups.map(({ id, label: groupLabel, links }, groupIndex) => (
+              <div key={id} role="group" aria-label={groupLabel} className={styles.group} data-group={id}>
+                <p className={styles.groupLabel}><span aria-hidden="true">{String(groupIndex + 1).padStart(2, "0")} / </span>{groupLabel}</p>
+                {links.map(({ href, label, current }, index) => {
+                  const NavigationLink = href.startsWith("#") ? "a" : Link;
+                  return (
+                    <NavigationLink key={href} href={href} aria-current={current ? "page" : undefined}
+                      className={styles.link} data-menu-row="" onClick={navigate}>
+                      <span className={styles.number} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                      <span className={styles.textPlane}>
+                        <span className={styles.ink} data-menu-ink="">{label}</span>
+                        <span className={styles.caret} data-menu-caret="" aria-hidden="true" hidden />
+                      </span>
+                      <span className={styles.arrow} aria-hidden="true">{current ? "●" : href.startsWith("#") ? "↘" : "↗"}</span>
+                    </NavigationLink>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
-
-          <MotionPreferenceControl
-            id="motion-preference-mobile"
-            className={styles.mobileMotionSetting}
-            labels={labels.motionPreference}
-          />
+          <div className={styles.footer}>
+            <MotionPreferenceControl id="motion-preference-mobile" className={styles.motionSetting} labels={labels.motionPreference} />
+            <a className={styles.language} href={alternateLanguage.href} hrefLang={alternateLanguage.locale} lang={alternateLanguage.locale}
+              aria-label={alternateLanguage.label} onClick={navigate}>{alternateLanguage.locale.toUpperCase()} ↗</a>
+          </div>
         </div>
       </dialog>
     </>

@@ -1,9 +1,10 @@
-import Link from "next/link";
-import type { Locale } from "../../i18n/locales";
-import { homeHref, projectsHref } from "../../i18n/links";
+import Link from "./page-transition/TransitionLink";
+import type { Locale } from "@/i18n";
+import { createSiteNavigation, type SitePage } from "./site-navigation";
 import styles from "./Header.module.css";
 import { EditorialChapterRail } from "./EditorialChapterRail";
 import { MobileNavigation } from "./MobileNavigation";
+import { DesktopNavigation } from "./DesktopNavigation";
 import { MotionPreferenceControl } from "../ui/MotionPreferenceControl";
 
 type HeaderLabels = {
@@ -27,36 +28,21 @@ type HeaderLabels = {
 type HeaderProps = {
   locale: Locale;
   labels: HeaderLabels;
-  page?: "home" | "projects";
+  page?: SitePage;
 };
 
 export function Header({ locale, labels, page = "home" }: HeaderProps) {
   const otherLocale: Locale = locale === "en" ? "es" : "en";
-  const isArchive = page === "projects";
-  const chapters = isArchive ? [
-    { id: "archive-intro", label: locale === "en" ? "Archive" : "Archivo" },
-    { id: "archive-index", label: locale === "en" ? "Project index" : "Índice" },
-  ] : [
-    { id: "hero", label: locale === "en" ? "Welcome" : "Bienvenida" },
-    { id: "work", label: labels.work },
-    { id: "capabilities", label: labels.expertise },
-    { id: "about", label: labels.about },
-    { id: "contact", label: labels.contact },
-  ];
-
-  const links = [
-    { href: isArchive ? projectsHref(locale) : "#work", label: labels.work, current: isArchive },
-    { href: isArchive ? `${homeHref(locale)}#capabilities` : "#capabilities", label: labels.expertise },
-    { href: isArchive ? `${homeHref(locale)}#about` : "#about", label: labels.about },
-    { href: isArchive ? `${homeHref(locale)}#contact` : "#contact", label: labels.contact },
-  ];
+  // Both menus use the complete directory (including the first local chapter).
+  const { chapters, mobileGroups: navigationGroups, home, alternateLocaleHref } =
+    createSiteNavigation(locale, page, labels);
 
   return (
     <header className={styles.header}>
       <aside className={styles.rail} aria-label={labels.brand}>
         <Link
           className={styles.mark}
-          href={homeHref(locale)}
+          href={home}
           aria-label={labels.brand}
         >
           CB
@@ -66,38 +52,29 @@ export function Header({ locale, labels, page = "home" }: HeaderProps) {
       <div className={styles.topbar}>
         <Link
           className={styles.mobileMark}
-          href={homeHref(locale)}
+          href={home}
           aria-label={labels.brand}
         >
           CB
         </Link>
 
         <MobileNavigation
-          links={links}
+          groups={navigationGroups}
+          alternateLanguage={{ href: alternateLocaleHref, locale: otherLocale, label: labels.switchLanguage }}
           labels={{
             navigation: labels.navigation,
             menu: labels.menu,
             close: labels.close,
-            work: labels.work,
-            expertise: labels.expertise,
-            about: labels.about,
-            contact: labels.contact,
             motionPreference: labels.motionPreference,
           }}
         />
 
         <div className={styles.masthead}>
           <p>{labels.brand}</p>
-          <EditorialChapterRail chapters={chapters} />
+          <EditorialChapterRail chapters={chapters} locale={locale} />
         </div>
 
-        <nav className={styles.navigation} aria-label={labels.navigation}>
-          {links.map(({ href, label, current }) => href.startsWith("#") ? (
-            <a key={href} href={href}>{label}</a>
-          ) : (
-            <Link key={href} href={href} aria-current={current ? "page" : undefined}>{label}</Link>
-          ))}
-        </nav>
+        <DesktopNavigation locale={locale} label={labels.navigation} groups={navigationGroups} />
 
         <MotionPreferenceControl
           id="motion-preference-desktop"
@@ -107,7 +84,7 @@ export function Header({ locale, labels, page = "home" }: HeaderProps) {
 
         <a
           className={styles.language}
-          href={isArchive ? projectsHref(otherLocale) : homeHref(otherLocale)}
+          href={alternateLocaleHref}
           hrefLang={otherLocale}
           lang={otherLocale}
           aria-label={labels.switchLanguage}

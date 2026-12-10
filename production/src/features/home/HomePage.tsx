@@ -1,9 +1,9 @@
 import { profile } from "../../content/profile";
-import type { Locale } from "../../i18n/locales";
+import type { Locale } from "@/i18n";
 import { homePreviewCopy } from "./home-preview-copy";
 import { Header } from "../../components/layout/Header";
 import { Scene01Preview } from "../hero-scene/Scene01Preview";
-import { SelectedWork } from "../projects/SelectedWork";
+import { SelectedWork } from "@/features/projects";
 import { CapabilitiesSection } from "./CapabilitiesSection";
 import { AboutSection } from "./AboutSection";
 import { SiteFooter } from "./SiteFooter";
@@ -40,7 +40,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           motionPreference: copy.motionPreference,
         }}
       />
-      <main className={styles.main}>
+      <main id="main-content" tabIndex={-1} className={styles.main}>
         <EditionNotice locale={locale} label={copy.notice} className={styles.draftNotice} />
 
         <section

@@ -1,4 +1,6 @@
 .section {
+  position: relative;
+  isolation: isolate;
   --contact-rule: #b9b9b9;
   --contact-paper: #f7f7f6;
   --contact-ink: #111;
@@ -18,7 +20,7 @@
 }
 
 .chapterTitle, .availability, .eyebrow, .panelTitle, .intentGroup legend,
-.intentOption, .field > span, .socialLinks, .copyButton, .previewButton {
+.intentOption, .field > span, .socialLinks, .copyButton, .sendButton {
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.72rem;
   font-weight: 600;
@@ -34,6 +36,8 @@
 .availabilityDot { width: 0.48rem; height: 0.48rem; flex-shrink: 0; border-radius: 50%; background: currentColor; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); }
+.layout[data-direct-only="true"] { grid-template-columns: minmax(0, 1fr); }
+.layout[data-direct-only="true"] .intro { inline-size: min(100%, 46rem); }
 .intro, .messagePanel { min-width: 0; padding: clamp(1.8rem, 4vw, 3.5rem) var(--contact-gutter); }
 .intro { display: flex; flex-direction: column; }
 .headline {
@@ -78,29 +82,29 @@
 .field textarea { min-height: 9rem; resize: vertical; }
 .field textarea::placeholder { color: #aaa; opacity: 1; }
 .field input:user-invalid, .field textarea:user-invalid { border-style: double; border-width: 3px; padding: calc(0.8rem - 2px); }
-.previewNotice { color: #bdbdbd; font-size: 0.8rem; line-height: 1.5; margin: 0; }
-.previewButton { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 52px; background: var(--contact-paper); color: var(--contact-ink); border: 1px solid var(--contact-paper); cursor: pointer; padding: 0.9rem 1rem; transition: background-color 180ms ease, color 180ms ease; }
-.formStatus { min-height: 2.8em; font-size: 0.84rem; line-height: 1.4; margin: -0.6rem 0 0; }
+.sendButton { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 52px; background: var(--contact-paper); color: var(--contact-ink); border: 1px solid var(--contact-paper); cursor: pointer; padding: 0.9rem 1rem; transition: background-color 180ms ease, color 180ms ease; }
+.formStatus { min-height: 2.8em; font-size: 0.84rem; line-height: 1.4; margin: 0.65rem 0 0; }
 
 .section a:focus-visible, .section button:focus-visible, .field input:focus-visible, .field textarea:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .socialLinks a:focus-visible { outline-offset: -4px; }
-.previewButton:focus-visible { outline: 2px solid var(--contact-paper); outline-offset: 3px; }
+.sendButton:focus-visible { outline: 2px solid var(--contact-paper); outline-offset: 3px; }
 .copyButton:focus-visible, .socialLinks a:focus-visible { background: var(--contact-ink); color: var(--contact-paper); }
-.previewButton:focus-visible { background: var(--contact-panel); color: var(--contact-paper); }
-.section a:focus-visible .arrow, .previewButton:focus-visible .arrow { transform: translate(3px, -3px); }
+.sendButton:focus-visible { background: var(--contact-panel); color: var(--contact-paper); }
+.section a:focus-visible .arrow, .sendButton:focus-visible .arrow { transform: translate(3px, -3px); }
 @media (hover: hover) {
   .copyButton:not(:disabled):hover, .socialLinks a:hover { background: var(--contact-ink); color: var(--contact-paper); }
   .intentOption:hover input:not(:checked) + span { background: #242424; }
-  .previewButton:hover { background: var(--contact-panel); color: var(--contact-paper); }
-  .section a:hover .arrow, .previewButton:hover .arrow { transform: translate(3px, -3px); }
+  .sendButton:not([aria-disabled="true"]):hover { background: var(--contact-panel); color: var(--contact-paper); }
+  .section a:hover .arrow, .sendButton:not([aria-disabled="true"]):hover .arrow { transform: translate(3px, -3px); }
 }
 .copyButton:not(:disabled):active, .socialLinks a:active { background: var(--contact-ink); color: var(--contact-paper); }
-.previewButton:active { background: var(--contact-panel); color: var(--contact-paper); }
+.sendButton:not([aria-disabled="true"]):active { background: var(--contact-panel); color: var(--contact-paper); }
+.sendButton[aria-disabled="true"] { cursor: wait; opacity: 0.72; }
 .section [data-reduced-motion="true"] .arrow,
 .section [data-reduced-motion="true"] .copyButton,
 .section [data-reduced-motion="true"] .socialLinks a,
 .section [data-reduced-motion="true"] .intentOption span,
-.section [data-reduced-motion="true"] .previewButton { transition: none; transform: none; }
+.section [data-reduced-motion="true"] .sendButton { transition: none; transform: none; }
 
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
@@ -120,3 +124,22 @@
   .messagePanel { border-block-start: 0; border-inline-start: 1px solid var(--contact-rule); }
   .intro, .messagePanel { padding: 1.5rem var(--contact-gutter); }
 }
+
+/* AB.07.2B — decorative boundary only. Normal flow and controls stay intact. */
+.curtain {
+  display: none;
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: var(--contact-curtain-height, 0px);
+  background: #080808;
+  z-index: 1;
+  pointer-events: none;
+  clip-path: inset(0 0 var(--contact-curtain-inset, 100%) 0);
+}
+.section[data-contact-curtain-active="true"] .curtain { display: block; }
+.section[data-contact-curtain-active="true"] .headline {
+  clip-path: inset(var(--contact-headline-inset, 0%) 0 0 0);
+}
+/* Defensive CSS: focus must expose the real content even before JS handles it. */
+.section:focus-within .curtain { display: none; }
+.section:focus-within .headline { clip-path: none; }

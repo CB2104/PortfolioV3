@@ -1,159 +1,882 @@
+/* Human by Design — V2-compatible recovery from V1 + current component contract.
+   Layout and chapter selection do not depend on ScrollTrigger pinning. */
 .section {
-  border-block-start: 1px solid #111;
-  border-block-end: 1px solid #b9b9b9;
-}
-
-.header {
-  padding: 0.75rem clamp(1rem, 3vw, 2.8rem);
-  border-block-end: 1px solid #b9b9b9;
-  background: #e1e3e4;
-}
-
-.header h2 {
-  margin: 0;
-  font-size: clamp(1.55rem, 2.7vw, 2.3rem);
-  line-height: 1.1;
-  letter-spacing: -0.045em;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 40%) 1px minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  row-gap: 1rem;
-  padding: clamp(1.25rem, 3vw, 2.8rem);
-}
-
-.layout::before {
-  content: "";
-  grid-column: 2;
-  grid-row: 1 / 3;
-  background: #b9b9b9;
-}
-
-.intro,
-.body {
-  grid-column: 3;
+  --about-mono: var(--font-geist-mono), monospace;
+  --about-ink: #f2f2f2;
+  --about-muted: #b9b9b9;
+  --about-rule: #424242;
+  color: var(--about-ink);
+  background: #080808;
+  border-block: 1px solid #303030;
   min-inline-size: 0;
-  overflow-wrap: anywhere;
-  margin-inline-start: clamp(1.25rem, 3vw, 2.75rem);
 }
-
-.intro {
-  grid-row: 1;
-  max-inline-size: 56ch;
-  font-size: 1.05rem;
-  line-height: 1.65;
-}
-
-.intro p { margin: 0; }
-.intro p + p { margin-block-start: 1rem; }
-
-.lead {
-  max-inline-size: 28ch;
-  margin: 0;
-  font-size: clamp(1.625rem, 2.1vw, 1.75rem);
-  font-weight: 600;
-  line-height: 1.24;
-  letter-spacing: -0.025em;
-}
-
-.portrait {
-  position: relative;
-  grid-column: 1;
-  grid-row: 1 / 3;
-  overflow: hidden;
-  min-height: 26rem;
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(0.75rem, 1.8svh, 1.5rem);
+  padding: clamp(0.9rem, 2.5svh, 2rem) clamp(1rem, 2.4vw, 2.4rem);
+  min-inline-size: 0;
   background: #080808;
 }
-
-.image {
+.panel[data-viewport-fit] {
+  block-size: var(--about-usable);
+  min-block-size: 0;
+}
+.header,
+.footer {
+  min-inline-size: 0;
+}
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block-end: clamp(0.4rem, 1.1svh, 0.75rem);
+  border-block-end: 1px solid var(--about-rule);
+  font: 500 0.67rem/1.4 var(--about-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--about-muted);
+}
+.edition {
+  text-align: center;
+}
+.eyebrow {
+  text-align: end;
+}
+.scrollHint {
+  display: none;
+}
+.panel[data-story-pinned="true"] .scrollHint {
+  display: inline;
+}
+.headlineRow {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.5rem;
+  padding-block-start: clamp(0.6rem, 1.6svh, 1.25rem);
+}
+.headline {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  font-size: clamp(2rem, min(5vw, 7svh), 5.5rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.065em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.lead {
+  max-inline-size: 31ch;
+  margin: 0;
+  color: var(--about-muted);
+  font-size: clamp(0.9rem, 1.15vw, 1.1rem);
+  line-height: 1.45;
+}
+.stage {
+  --about-min-portrait: 200px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  gap: 0.65rem;
+  min-inline-size: 0;
+  min-block-size: 0;
+  isolation: isolate;
+}
+.portrait {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  inline-size: min(100%, 29rem);
+  aspect-ratio: 1;
+  justify-self: center;
+  overflow: hidden;
+  background: #080808;
+  touch-action: pan-y pinch-zoom;
+}
+/* Preserve the latest native scroll/pinch-zoom microinteraction fix. */
+.portrait[data-particle-interactive="true"] {
+  touch-action: pan-y pinch-zoom;
+}
+.image,
+.canvas {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transform: translate(5%, 4.4%) scale(1.1);
-  transform-origin: center bottom;
 }
-
+.image {
+  object-fit: contain;
+}
 .canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
   visibility: hidden;
   pointer-events: none;
 }
-
+.video {
+  object-fit: contain;
+}
 .canvas[data-ready="true"] {
   visibility: visible;
 }
-
-.body {
+.portraitUnavailable {
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-row: 2;
-  align-content: start;
-  gap: 1rem;
-  max-inline-size: 56ch;
-  font-size: 1.05rem;
-  line-height: 1.65;
+  place-items: center;
+  padding: 1rem;
+  color: var(--about-muted);
+  text-align: center;
+  font: 500 0.75rem/1.4 var(--about-mono);
 }
-
-.body p {
+.figureLabel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0.25rem 0.65rem;
+  grid-row: 2;
+  margin: 0;
+  color: #a5a5a5;
+  font: 500 0.62rem/1.4 var(--about-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.figureName {
+  color: inherit;
+}
+.figureChapter {
+  display: none;
+}
+.panel[data-story-ready="true"] .figureChapter {
+  display: inline;
+  color: var(--about-ink);
+}
+.annotationLayer {
+  grid-row: 3;
+  display: grid;
+  gap: 0.9rem;
+  min-inline-size: 0;
+}
+.annotation {
+  min-inline-size: 0;
+  --chapter-reveal: 1;
+  --annotation-rule: 1;
+  --chapter-mask: 0%;
+}
+.chapterLabel {
+  margin: 0;
+  color: #ededed;
+  font: 550 clamp(0.7rem, 0.86vw, 0.85rem)/1.35 var(--about-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.staticLabel {
+  display: block;
+  padding-block: 0.55rem;
+}
+.chapterButton {
+  display: none;
+  width: 100%;
+  min-block-size: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.chapterButton:hover,
+.chapterButton:focus-visible {
+  color: #fff;
+}
+.chapterNumber {
+  font-variant-numeric: tabular-nums;
+}
+.indicator {
+  font-size: 1.1rem;
+  line-height: 1;
+  flex: none;
+}
+.annotationRule {
+  position: relative;
+  display: block;
+  block-size: 1px;
+  background: var(--about-rule);
+}
+.annotationRule::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #eee;
+  transform: scaleX(var(--annotation-rule));
+  transform-origin: left;
+}
+.chapterBody {
+  min-inline-size: 0;
+  padding-block-start: 0.55rem;
+  color: #c6c6c6;
+  font-size: clamp(0.9rem, 1.03vw, 1.04rem);
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+}
+.chapterBody p {
   margin: 0;
 }
-
-.cvRow {
-  margin-block-start: 0.25rem;
-  padding-block-start: 0.5rem;
-  border-block-start: 1px solid #b9b9b9;
+.chapterBody .chapterTitle {
+  color: var(--about-ink);
+  font-size: 1.12em;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin-block-end: 0.35rem;
 }
-
-.cv {
+.panel[data-story-ready="true"] .staticLabel {
+  display: none;
+}
+.panel[data-story-ready="true"] .chapterButton {
+  display: flex;
+}
+.panel[data-story-ready="true"] .annotation[data-active="false"] .chapterLabel {
+  color: #999;
+}
+.panel[data-story-ready="true"] .chapterBody {
+  clip-path: inset(0 0 var(--chapter-mask) 0);
+  opacity: var(--chapter-reveal);
+  pointer-events: none;
+  visibility: hidden;
+}
+.panel[data-story-ready="true"] .annotation[data-revealing] .chapterBody,
+.panel[data-story-ready="true"] .annotation[data-active="true"] .chapterBody {
+  visibility: visible;
+}
+.progress {
+  height: 1px;
+  background: #454545;
+}
+.progress > span {
+  display: block;
+  height: 2px;
+  background: #f0f0f0;
+  transform: scaleX(var(--about-progress, 1));
+  transform-origin: left;
+}
+.footerRow {
+  --about-cta-height: 56px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "resume chapter contact";
+  align-items: end;
+  gap: 0.5rem clamp(0.75rem, 2vw, 1.75rem);
+  padding-block-start: 0.5rem;
+  font: 500 0.7rem/1.4 var(--about-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.resume {
+  grid-area: resume;
+  min-inline-size: 0;
+  inline-size: min(100%, 25rem);
+  display: grid;
+  gap: 0.35rem;
+}
+.resumeLabel {
+  margin: 0;
+  color: var(--about-muted);
+  font: 500 0.65rem/1.35 var(--about-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.resumeActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-inline-size: 0;
+}
+.footer a {
   display: inline-flex;
   align-items: center;
-  min-block-size: 2.75rem;
-  color: inherit;
+  min-block-size: 44px;
+  color: #eee;
+  text-decoration: none;
+}
+.footer .resumePrimary {
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  min-block-size: var(--about-cta-height);
+  padding: 0.4rem clamp(0.65rem, 1.5vw, 1rem);
+  border: 1px solid #eee;
+  background: #eee;
+  color: #080808;
+  font: 650 clamp(0.95rem, 1.35vw, 1.3rem)/1.15 var(--font-geist-sans), Arial, sans-serif;
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+.resumePrimary > span:first-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.footer .download {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+  min-inline-size: var(--about-cta-height);
+  min-block-size: var(--about-cta-height);
+  padding: 0.25rem 0.4rem;
+  border: 1px solid #767676;
+  border-inline-start: 0;
+  font-size: 0.65rem;
+  line-height: 1;
+}
+.resumeIcon {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  flex: none;
+}
+.chapterCount {
+  grid-area: chapter;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-block-size: var(--about-cta-height);
+  color: var(--about-muted);
+  white-space: nowrap;
+}
+.panel[data-story-ready="true"] .chapterCount {
+  display: flex;
+}
+.chapterCount strong {
+  color: var(--about-ink);
+  font-size: 0.95rem;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  font-variant-numeric: tabular-nums;
 }
-
-.cv:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
+.footer .continue {
+  grid-area: contact;
+  justify-self: end;
+  justify-content: end;
+  gap: 0.5rem;
+  min-block-size: var(--about-cta-height);
+  text-align: end;
+  overflow-wrap: anywhere;
 }
-
-@media (max-width: 800px) {
-  .layout {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
+.contactArrow {
+  flex: none;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.footer[data-motion="full"] :is(.resumePrimary, .download, .resumeIcon, .contactArrow) {
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer .resumePrimary:hover {
+    background: #080808;
+    color: #eee;
   }
-
-  .layout::before {
+  .footer .download:hover {
+    background: #222;
+  }
+  .footer .continue:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .footer[data-motion="full"] .resumePrimary:hover .resumeIcon {
+    transform: translate(2px, -2px);
+  }
+  .footer[data-motion="full"] .download:hover .resumeIcon,
+  .footer[data-motion="full"] .continue:hover .contactArrow {
+    transform: translateY(2px);
+  }
+}
+.footer[data-motion="full"] :is(.resumePrimary, .download):active .resumeIcon {
+  transform: scale(0.9);
+}
+.footer a:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+.section :is(a, button, select):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+/* Keep the compact stage budget; all actions retain at least a 44px hit area. */
+@media (max-height: 720px) {
+  .footerRow {
+    --about-cta-height: 44px;
+    padding-block-start: 0.3rem;
+  }
+  .resume {
+    gap: 0.2rem;
+  }
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* Compact/tablet/mobile story: reserve the tallest translation in one shared row.
+   The unenhanced version above keeps all three paragraphs visible. */
+.panel[data-story-ready="true"] .annotationLayer {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  gap: 0.25rem 0.65rem;
+}
+.panel[data-story-ready="true"] .annotation {
+  display: contents;
+}
+.panel[data-story-ready="true"] .chapterLabel {
+  grid-row: 1;
+}
+.panel[data-story-ready="true"] .annotationRule {
+  grid-row: 2;
+}
+.panel[data-story-ready="true"] .chapterBody {
+  grid-row: 3;
+  grid-column: 1 / -1;
+}
+.panel[data-story-ready="true"]
+  .annotation[data-about-chapter="origin"]
+  :is(.chapterLabel, .annotationRule) {
+  grid-column: 1;
+}
+.panel[data-story-ready="true"]
+  .annotation[data-about-chapter="intention"]
+  :is(.chapterLabel, .annotationRule) {
+  grid-column: 2;
+}
+.panel[data-story-ready="true"]
+  .annotation[data-about-chapter="practice"]
+  :is(.chapterLabel, .annotationRule) {
+  grid-column: 3;
+}
+.panel[data-viewport-fit] .stage {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+.panel[data-viewport-fit] .portrait {
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: auto;
+}
+@media (min-width: 1000px), (orientation: landscape) and (min-width: 568px) and (max-height: 500px) {
+  .stage {
+    --about-wide-columns: minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
+    --about-min-portrait: 220px;
+    grid-template-columns: var(--about-wide-columns);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 0;
+    row-gap: 0.25rem;
+    min-block-size: 22rem;
+  }
+  .portrait {
+    grid-area: 1 / 2;
+    inline-size: 100%;
+    block-size: 100%;
+    aspect-ratio: auto;
+  }
+  .figureLabel {
+    grid-area: 2 / 2;
+    justify-content: center;
+    text-align: center;
+  }
+  .annotationLayer,
+  .panel[data-story-ready="true"] .annotationLayer {
+    grid-area: 1 / 1 / 2 / 4;
+    grid-template-columns: var(--about-wide-columns);
+    grid-template-rows: minmax(min-content, 1fr) minmax(min-content, 1fr);
+    gap: 0.45rem 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .annotation,
+  .panel[data-story-ready="true"] .annotation {
+    display: block;
+    position: relative;
+    pointer-events: auto;
+    align-self: center;
+  }
+  .annotation[data-about-chapter="origin"] {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+  .annotation[data-about-chapter="intention"] {
+    grid-area: 1 / 3 / 3 / 4;
+    text-align: end;
+  }
+  .annotation[data-about-chapter="practice"] {
+    grid-area: 2 / 1;
+    align-self: end;
+  }
+  .annotation[data-about-chapter="intention"] .chapterButton {
+    text-align: end;
+  }
+  .annotation[data-about-chapter="intention"] .annotationRule::after {
+    transform-origin: right;
+  }
+  .panel[data-viewport-fit] .stage {
+    min-block-size: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+}
+@media (min-width: 1000px) and (max-height: 720px) {
+  .panel {
+    gap: 0.55rem;
+    padding-block: 0.7rem;
+  }
+  .headline {
+    font-size: clamp(1.9rem, min(4.6vw, 6.6svh), 4rem);
+  }
+  .chapterBody {
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .chapterBody .chapterTitle {
+    margin-block-end: 0.25rem;
+  }
+  .masthead {
+    padding-block-end: 0.35rem;
+  }
+  .headlineRow {
+    padding-block-start: 0.5rem;
+  }
+}
+@media (max-width: 999px) {
+  .chapterButton {
+    letter-spacing: 0.02em;
+  }
+  .figureLabel {
+    justify-content: center;
+  }
+  .panel[data-story-ready="true"] .chapterBody {
+    max-inline-size: 65ch;
+  }
+}
+@media (max-width: 600px) {
+  .panel {
+    padding-inline: clamp(0.8rem, 4vw, 1.25rem);
+    gap: 0.65rem;
+  }
+  .edition {
     display: none;
   }
-
+  .headline {
+    font-size: clamp(1.85rem, 7vw, 3rem);
+  }
   .lead {
-    font-size: clamp(1.3125rem, calc(1.2rem + 0.5vw), 1.4375rem);
+    max-inline-size: none;
   }
-
-  .intro,
-  .body {
-    margin-inline-start: 0;
+  .stage {
+    --about-min-portrait: 180px;
   }
-
-  .portrait {
+  .chapterLabel {
+    font-size: 0.7rem;
+  }
+  .chapterButton {
+    justify-content: center;
+    gap: 0.2rem;
+  }
+  .chapterNumber {
+    display: none;
+  }
+  .chapterBody {
+    font-size: 0.94rem;
+  }
+  .footerRow {
+    --about-cta-height: 52px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "resume resume" "chapter contact";
+    gap: 0.25rem 0.65rem;
+  }
+  .resume {
     inline-size: 100%;
-    min-height: 0;
-    aspect-ratio: 1;
+  }
+  .chapterCount {
+    align-items: start;
+    justify-content: center;
+    min-block-size: 44px;
+  }
+  .chapterCount > span {
+    display: none;
+  }
+  .footer .continue {
+    min-block-size: 44px;
+  }
+}
+@media (max-width: 360px) {
+  .indicator {
+    display: none;
   }
 }
 
-/* Static/reduced-motion portraits keep native touch gestures. */
-.portrait[data-particle-interactive="true"] {
-  touch-action: none;
+@media (orientation: landscape) and (568px <= width < 1000px) and (max-height: 500px) {
+  .section:global(#about) {
+    scroll-margin-top: var(--about-header-height, var(--navbar-block-size));
+  }
+  .panel {
+    gap: clamp(0.25rem, 1.1svh, 0.55rem);
+    padding-block: clamp(0.25rem, 1svh, 0.55rem);
+    padding-inline: max(0.8rem, env(safe-area-inset-left)) max(0.8rem, env(safe-area-inset-right));
+  }
+  .masthead {
+    padding-block-end: 0.3rem;
+  }
+  .headlineRow {
+    padding-block-start: 0.35rem;
+  }
+  .headline {
+    font-size: clamp(1.65rem, min(4vw, 7.2svh), 2.5rem);
+  }
+  .lead {
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+  .stage {
+    --about-wide-columns: minmax(0, 1fr) minmax(9rem, min(42svh, 30vw)) minmax(0, 1fr);
+    --about-min-portrait: 144px;
+    min-block-size: clamp(10rem, 47svh, 15rem);
+    grid-template-rows: auto;
+  }
+  .panel[data-viewport-fit] .stage {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .portrait {
+    block-size: calc(100% - 1rem);
+  }
+  .panel[data-viewport-fit] .portrait {
+    block-size: calc(100% - 1rem);
+  }
+  .figureLabel {
+    grid-area: 1 / 2;
+    align-self: end;
+    pointer-events: none;
+  }
+  .annotationLayer,
+  .panel[data-story-ready="true"] .annotationLayer {
+    grid-template-rows: auto auto;
+    align-content: space-between;
+    row-gap: 0;
+  }
+  .chapterBody {
+    padding-block-start: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  .chapterBody .chapterTitle {
+    margin-block-end: 0.2rem;
+  }
+  .panel[data-story-ready="true"][data-about-measuring] .annotation:not([data-about-fit-active]) .chapterBody,
+  .panel[data-story-ready="true"]:not([data-about-measuring]) .annotation:not([data-active="true"], [data-revealing]) .chapterBody {
+    display: none;
+  }
+  .footerRow {
+    --about-cta-height: 44px;
+    grid-template-columns: minmax(0, 1.5fr) auto minmax(0, 1fr);
+    grid-template-areas: "resume chapter contact";
+    column-gap: 0.6rem;
+    padding-block-start: 0.2rem;
+  }
+  .resumeLabel,
+  .chapterCount > span {
+    display: none;
+  }
+  .chapterCount {
+    align-items: center;
+  }
+  .footer .resumePrimary {
+    font-size: 0.95rem;
+  }
 }
+/* No CSS-only motion overrides: V2's provider owns the user's motion choice. */
+
+/* AB.06.3: decoration only; never adds a grid track or a hit target. */
+.annotationGraphic {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  visibility: hidden;
+}
+.panel[data-story-ready="true"] .annotationGraphic {
+  visibility: visible;
+}
+.annotationConnector {
+  visibility: hidden;
+  --annotation-line: 0;
+  --annotation-anchor: 0;
+}
+.annotationConnector[data-geometry-ready] {
+  visibility: visible;
+}
+.connectorLine {
+  stroke: #b9b9b9;
+  stroke-width: 1px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--annotation-line));
+  opacity: var(--annotation-line);
+}
+.connectorAnchor {
+  opacity: var(--annotation-anchor);
+}
+.anchorRing {
+  fill: #080808;
+  fill-opacity: 0.65;
+  stroke: #b9b9b9;
+  stroke-width: 0.8px;
+}
+.anchorDot {
+  fill: #f2f2f2;
+}
+
+/* AB.07.1 — editorial document preview. Absolute positioning preserves pin sizing. */
+.resumePreview {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1000px) and (min-height: 600px) {
+  .footer {
+    position: relative;
+    z-index: 3;
+  }
+  .footer .resumePrimary {
+    position: relative;
+  }
+  .resumePreview {
+    position: absolute;
+    inset-inline-start: 8px;
+    inset-block-end: 100%;
+    inline-size: min(12rem, calc(100% - 16px), 24svh);
+    display: block;
+    padding-block-end: 0.85rem;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1;
+    font: 500 0.65rem/1.35 var(--about-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .resumePreviewCard {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.45rem;
+    border: 1px solid #5a5a5a;
+    background: #101010;
+    color: #ddd;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+    opacity: 0;
+    transform-origin: bottom left;
+    transform: translateY(20px) rotate(-8deg) scale(0.96);
+    clip-path: inset(100% 0 0 0);
+  }
+  .resumePreviewMeta {
+    display: block;
+    text-align: end;
+  }
+  .resumePreviewImage {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    background: #f2f2f2;
+  }
+  .footer[data-motion="full"] .resumePreview {
+    transition: visibility 0s linear 220ms;
+  }
+  .footer[data-motion="full"] .resumePreviewCard {
+    transition: transform 220ms ease-in, opacity 180ms ease-in, clip-path 220ms ease-in;
+  }
+  .resumePrimary:not([data-preview-dismissed="true"]):is(:hover, :focus-visible) .resumePreview {
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+  .resumePrimary:not([data-preview-dismissed="true"]):is(:hover, :focus-visible) .resumePreviewCard {
+    opacity: 1;
+    transform: rotate(-4deg);
+    clip-path: inset(0);
+  }
+  .footer[data-motion="full"] .resumePrimary:not([data-preview-dismissed="true"]):is(:hover, :focus-visible) .resumePreviewCard {
+    transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease-out, clip-path 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .footer[data-motion="reduced"] .resumePreviewCard {
+    transform: none;
+  }
+  .footer[data-motion="reduced"] .resumePrimary:not([data-preview-dismissed="true"]):is(:hover, :focus-visible) .resumePreviewCard {
+    transform: none;
+  }
+}
+
+/* AB.07.2A — Editorial Aperture. The pin itself is never clipped or transformed.
+   Decorative sheets open onto the unchanged black panel; no new grid tracks. */
+.panel {
+  position: relative;
+}
+.aperture {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.panel[data-about-aperture] {
+  isolation: isolate;
+}
+.panel[data-about-aperture] > .aperture {
+  display: block;
+}
+.aperture > span {
+  position: absolute;
+  background: #f7f7f6;
+  pointer-events: none;
+}
+.apertureTop {
+  inset: 0 0 50% 0;
+  clip-path: inset(0 0 var(--about-aperture-y, 100%) 0);
+}
+.apertureBottom {
+  inset: 50% 0 0 0;
+  clip-path: inset(var(--about-aperture-y, 100%) 0 0 0);
+}
+.apertureLeft {
+  inset: 0 50% 0 0;
+  clip-path: inset(0 var(--about-aperture-x, 100%) 0 0);
+}
+.apertureRight {
+  inset: 0 0 0 50%;
+  clip-path: inset(0 0 0 var(--about-aperture-x, 100%));
+}
+.panel[data-about-aperture] .masthead {
+  clip-path: inset(0 var(--about-aperture-masthead, 0%) 0 0);
+}
+.panel[data-about-aperture] .headlineRow {
+  clip-path: inset(0 0 var(--about-aperture-headline, 0%) 0);
+}
+.panel[data-about-aperture] .portrait {
+  clip-path: inset(var(--about-aperture-portrait, 0%) 0 var(--about-aperture-portrait, 0%) 0);
+}
+/* Portrait devices use the same vertical opening without four-sided compression. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .apertureLeft, .apertureRight { display: none; }
+}
+@media (forced-colors: active) {
+  .panel[data-about-aperture] > .aperture { display: none; }
+  .panel[data-about-aperture] :is(.masthead, .headlineRow, .portrait) { clip-path: none; }
+}
+/* Fail open immediately on keyboard focus, before the JS handler runs. */
+.panel[data-about-aperture]:focus-within > .aperture { display: none; }
+.panel[data-about-aperture]:focus-within :is(.masthead, .headlineRow, .portrait) { clip-path: none; }

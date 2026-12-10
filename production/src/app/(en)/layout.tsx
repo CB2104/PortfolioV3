@@ -1,6 +1,8 @@
+import { PortfolioChat } from "@/features/chatbot/PortfolioChat";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "../globals.css";
+import "../../components/layout/motion/absolute-monochrome.css";
 import { RouteEntrance } from "../../components/layout/preloader/RouteEntrance";
 import { geistMono, geistSans } from "../fonts";
 import { MotionPreferenceProvider } from "../../components/ui/MotionPreferenceProvider";
@@ -21,9 +23,11 @@ export default function EnglishLayout({
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
+        <a className="site-skip-link" href="#main-content">Skip to main content</a>
         <MotionPreferenceProvider>
-          <RouteEntrance homePath="/" skipPreloader={skipPreloaderForQa}>
+          <RouteEntrance skipPreloader={skipPreloaderForQa}>
             {children}
+            <PortfolioChat locale="en" />
           </RouteEntrance>
         </MotionPreferenceProvider>
       </body>

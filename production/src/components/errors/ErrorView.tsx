@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "../layout/page-transition/TransitionLink";
 import styles from "./NotFoundView.module.css";
 
 type Locale = "en" | "es";
@@ -41,7 +41,7 @@ export function ErrorView({
   const home = locale === "es" ? "/es" : "/";
 
   return (
-    <main className={styles.page} aria-labelledby="error-title">
+    <main id="main-content" tabIndex={-1} className={styles.page} aria-labelledby="error-title">
       <header className={styles.masthead}>
         <Link href={home} className={styles.brand}>
           THE CESAR TIMES

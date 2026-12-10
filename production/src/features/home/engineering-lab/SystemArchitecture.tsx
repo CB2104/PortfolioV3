@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import type { Locale } from "../../../i18n/locales";
+import type { Locale } from "@/i18n";
 import { architectureCopy as copy, architectureStages, changeRequestStep, getRequestStatus, lastRequestStep, requestPayload, type RequestScenario, type RequestStep } from "./system-architecture";
 import styles from "./SystemArchitecture.module.css";
 

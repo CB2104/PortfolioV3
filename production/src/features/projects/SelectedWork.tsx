@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { projectsHref } from "../../i18n/links";
-import type { Locale } from "../../i18n/locales";
+import Link from "../../components/layout/page-transition/TransitionLink";
+import { projectsHref } from "@/i18n";
+import type { Locale } from "@/i18n";
 import { selectedWorkPreviewCopy } from "./project-preview-copy";
 import { ProjectCard } from "./ProjectCard";
 import { SelectedWorkMotion } from "./SelectedWorkMotion";
@@ -27,7 +27,7 @@ export function SelectedWork({ locale }: { locale: Locale }) {
           <ProjectCard
             key={project.id}
             project={project}
-            casePending={copy.casePending}
+            locale={locale}
           />
         ))}
       </SelectedWorkMotion>

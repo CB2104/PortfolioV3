@@ -1,12 +1,14 @@
-import { KineticSectionHeadline } from "../../components/ui/KineticSectionHeadline";
-import type { Locale } from "../../i18n/locales";
+import { ContactCurtain } from "./ContactCurtain";
+import type { Locale } from "@/i18n";
 import { contactCopy } from "./contact-copy";
+import { getContactEmailConfig } from "./contact-email-config.server";
 import { DirectCorrespondence } from "./DirectCorrespondence";
 import { ContactMessageForm } from "./ContactMessageForm";
 import styles from "./ContactSection.module.css";
 
 export function ContactSection({ locale }: { locale: Locale }) {
   const text = contactCopy[locale];
+  const canSendMessage = getContactEmailConfig() !== null;
 
   return (
     <section id="contact" aria-labelledby="contact-title" className={styles.section}>
@@ -20,14 +22,15 @@ export function ContactSection({ locale }: { locale: Locale }) {
           {text.availability}
         </p>
       </header>
-      <div className={styles.layout}>
+      <div className={styles.layout} data-direct-only={!canSendMessage}>
         <div className={styles.intro}>
-          <KineticSectionHeadline as="h3" text={text.heading} className={styles.headline} />
+          <h3 className={styles.headline}>{text.heading}</h3>
           <p className={styles.description}>{text.intro}</p>
           <DirectCorrespondence locale={locale} />
         </div>
-        <ContactMessageForm locale={locale} />
+        {canSendMessage && <ContactMessageForm locale={locale} />}
       </div>
+      <ContactCurtain />
     </section>
   );
 }

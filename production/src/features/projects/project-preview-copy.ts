@@ -1,4 +1,4 @@
-import type { Locale } from "../../i18n/locales";
+import type { Locale } from "@/i18n";
 
 export type ProjectSlug = "soky" | "mojito";
 
@@ -34,7 +34,6 @@ export type ProjectPreview = Readonly<{
 
 export type SelectedWorkPreviewCopy = Readonly<{
   title: string;
-  casePending: string;
   projects: readonly ProjectPreview[];
 }>;
 
@@ -43,7 +42,6 @@ export type SelectedWorkPreviewCopy = Readonly<{
 export const selectedWorkPreviewCopy = {
   en: {
     title: "Selected work",
-    casePending: "Case study in preparation",
     projects: [
       {
         id: "soky",
@@ -100,7 +98,6 @@ export const selectedWorkPreviewCopy = {
   },
   es: {
     title: "PROYECTOS SELECCIONADOS",
-    casePending: "Ficha del caso en preparación",
     projects: [
       {
         id: "soky",

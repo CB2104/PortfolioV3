@@ -1,14 +1,16 @@
 import { KineticSectionHeadline } from "../../components/ui/KineticSectionHeadline";
+import Link from "../../components/layout/page-transition/TransitionLink";
+import { projectsHref, type Locale } from "@/i18n";
 import type { ProjectPreview } from "./project-preview-copy";
 import { ProjectMedia } from "./ProjectMedia";
 import styles from "./ProjectCard.module.css";
 
 export function ProjectCard({
   project,
-  casePending,
+  locale,
 }: {
   project: ProjectPreview;
-  casePending: string;
+  locale: Locale;
 }) {
   const titleId = `project-${project.id}-title`;
 
@@ -49,7 +51,7 @@ export function ProjectCard({
         </dl>
 
         <p className={styles.casePending} data-project-lines="">
-          {casePending}
+          <Link href={`${projectsHref(locale)}/${project.id}`}>{locale === "en" ? "View case study" : "Ver caso de estudio"} ↗</Link>
         </p>
       </div>
     </article>

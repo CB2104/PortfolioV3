@@ -1,32 +1,25 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { PageTransitionProvider } from "../page-transition/PageTransitionProvider";
+import { GlobalSmoothScroll } from "../GlobalSmoothScroll";
 import { Preloader } from "./Preloader";
 import { SiteEntranceProvider, useSiteEntrance } from "./SiteEntranceProvider";
 
-function EntranceOverlay({ isHome }: { isHome: boolean }) {
-  const { isEntranceComplete, completeEntrance } = useSiteEntrance();
-
-  useEffect(() => {
-    // Leaving Home during its entrance must not leave future pages waiting.
-    if (!isHome && !isEntranceComplete) completeEntrance();
-  }, [isHome, isEntranceComplete, completeEntrance]);
-
-  return isHome && !isEntranceComplete ? <Preloader /> : null;
+function EntranceOverlay() {
+  const { isEntranceComplete } = useSiteEntrance();
+  return isEntranceComplete ? null : <Preloader />;
 }
 
-export function RouteEntrance({ children, homePath, skipPreloader = false }: {
+export function RouteEntrance({ children, skipPreloader = false }: {
   children: ReactNode;
-  homePath: "/" | "/es";
   skipPreloader?: boolean;
 }) {
-  const isHome = usePathname() === homePath;
-
   return (
-    <SiteEntranceProvider initialEntranceComplete={skipPreloader || !isHome}>
-      <EntranceOverlay isHome={isHome} />
-      {children}
+    <SiteEntranceProvider initialEntranceComplete={skipPreloader}>
+      <EntranceOverlay />
+      <GlobalSmoothScroll />
+      <PageTransitionProvider>{children}</PageTransitionProvider>
     </SiteEntranceProvider>
   );
 }
