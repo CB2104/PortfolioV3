@@ -27,6 +27,9 @@ for (const { path, locale, skip, contact } of homeRoutes) {
     await expect(page).toHaveURL(/#contact$/);
     await expect(page.locator("#contact")).toBeVisible();
     await expect(page.locator('#contact a[href^="mailto:"]')).toHaveCount(1);
+    await expect(page.getByRole("link", { name: "Instagram", exact: true })).toHaveAttribute(
+      "href", "https://www.instagram.com/cesar.dan21/",
+    );
   });
 }
 
@@ -48,17 +51,34 @@ for (const { path, locale } of homeRoutes) {
 
       const sizes = await page.evaluate(() => {
         const header = document.querySelector("header")!.getBoundingClientRect();
-        return ["hero", "work", "capabilities", "about", "contact"].map(id => {
+        const available = innerHeight - header.height;
+        const chapters = ["hero", "capabilities", "about", "contact"].map(id => {
           const section = document.getElementById(id)!;
           const body = id === "about" ? section.firstElementChild! : section;
           const bounds = body.getBoundingClientRect();
           const edition = id === "hero" ? section.previousElementSibling?.getBoundingClientRect().height ?? 0 : 0;
-          return { id, actual: bounds.height + edition, available: innerHeight - header.height };
+          return { id, actual: bounds.height + edition, available };
         });
+        const projectScreens = [...document.querySelectorAll("#work article")].map(article => ({
+          id: article.getAttribute("aria-labelledby")!,
+          actual: (article.closest("[data-work-screen]") ?? article).getBoundingClientRect().height,
+          available,
+        }));
+        return [...chapters, ...projectScreens];
       });
       for (const { id, actual, available } of sizes) {
         expect.soft(actual, `${id} fills the space below the header at ${viewport.width}px`).toBeGreaterThanOrEqual(available - 3);
         expect.soft(actual, `${id} fits the space below the header at ${viewport.width}px`).toBeLessThanOrEqual(available + 3);
+      }
+
+      const lastSummary = topics.last().locator(":scope > summary");
+      const closingLine = page.locator("#capabilities > p:last-child");
+      const lastRow = (await lastSummary.boundingBox())!;
+      const closing = (await closingLine.boundingBox())!;
+      expect(Math.abs(closing.y - lastRow.y - lastRow.height)).toBeLessThanOrEqual(2);
+      for (const card of await page.locator("#work article").all()) {
+        const tags = card.getByRole("list", { name: locale === "en" ? "Technologies" : "Tecnologías" });
+        await expect(tags.getByText("TypeScript", { exact: true })).toBeVisible();
       }
 
       for (let i = 0; i < 5; i++) {
@@ -67,6 +87,7 @@ for (const { path, locale } of homeRoutes) {
         await expect(openTopic).toHaveCount(1);
         const panel = openTopic.locator("[data-editorial-panel]");
         await expect(panel.getByRole("figure")).toBeVisible();
+        await expect(panel.locator("figure + dl > div")).toHaveCount(2);
         await expect(panel.getByRole("link")).toHaveCount(1);
         const panelHeight = (await panel.boundingBox())!.height;
         expect.soft(panelHeight, `topic ${i + 1} fits at ${viewport.width}px`).toBeLessThanOrEqual(
@@ -118,7 +139,7 @@ test("direct public cases, locale alternatives and closed provisional slugs", as
   }
 });
 
-test("unconfigured APIs fail closed and preserve the public email path", async ({ request, baseURL }) => {
+test("unconfigured APIs fail closed and Contact keeps its envelope", async ({ page, request, baseURL }) => {
   test.skip(process.env.PORTFOLIO_SMOKE_UNCONFIGURED !== "1", "Local release build without provider credentials");
   if (!baseURL) throw new Error("Playwright base URL is required");
   const response = await request.post("/api/contact", {
@@ -129,4 +150,41 @@ test("unconfigured APIs fail closed and preserve the public email path", async (
   expect((await request.post("/api/contact", {
     headers: { Origin: "https://outside.example", "Sec-Fetch-Site": "cross-site" }, data: {},
   })).status()).toBe(403);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/es#contact");
+  await expect(page.locator("#contact [data-contact-envelope]")).toBeVisible();
+  await expect(page.locator("#contact form")).toHaveCount(0);
+  await expect(page.locator('#contact a[href^="mailto:"]')).toBeVisible();
+});
+
+test("Contact waits for the panel after an engineering disclosure changes its position", async ({ page }) => {
+  test.skip(process.env.PORTFOLIO_SMOKE_UNCONFIGURED !== "1", "Local release build without provider credentials");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+
+  const panel = page.locator("#contact [data-contact-form-available]");
+  const stroke = panel.locator("[data-contact-stroke]").first();
+  await expect(panel).toHaveCSS("opacity", "0", { timeout: 15000 });
+  await expect(stroke).toHaveCSS("stroke-dashoffset", "1px");
+
+  const initialTop = await panel.evaluate(el => window.scrollY + el.getBoundingClientRect().top);
+  const disclosure = page.locator("#capability-backend-data-systems");
+  await disclosure.locator("summary").press("Enter");
+  await expect(disclosure).toHaveAttribute("open", "");
+  // Let the disclosure's own navigation finish before sampling the stale Contact offset.
+  await expect.poll(() => disclosure.evaluate((element) =>
+    Math.abs(element.getBoundingClientRect().top - (Number.parseFloat(getComputedStyle(element).scrollMarginTop) || 0)),
+  )).toBeLessThanOrEqual(3);
+  await expect(page.locator("html")).not.toHaveClass(/\blenis-smooth\b/);
+  await page.evaluate(top => {
+    window.scrollTo({ top: top - innerHeight * 0.7, behavior: "instant" });
+    return new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  }, initialTop);
+  expect(await panel.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThan(844);
+  await expect(panel).toHaveCSS("opacity", "0");
+
+  await panel.scrollIntoViewIfNeeded();
+  await expect(panel).toHaveCSS("opacity", "1");
+  await expect(stroke).toHaveCSS("stroke-dashoffset", "0px");
 });

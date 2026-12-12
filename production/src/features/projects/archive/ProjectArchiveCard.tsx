@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { projectsHref } from "@/i18n";
 import type { Locale } from "@/i18n";
+import { TechnologyTags } from "../../../components/ui/TechnologyTags";
 import { isPublicCaseStudy, type ProjectRecord } from "../registry";
 import { archiveCopy } from "./archive-copy";
 import type { PreviewCoordinator } from "@/features/projects/media";
@@ -47,9 +48,7 @@ export function ProjectArchiveCard({ project, locale, featured = false, selected
           ) : project.title}
         </h3>
         <p className={styles.summary}>{project.summary[locale]}</p>
-        <ul className={styles.tags} aria-label={text.technology}>
-          {project.technologies.map((tech) => <li key={tech} className={selectedTechnologies.includes(tech) ? styles.tagMatch : undefined}>{tech}{selectedTechnologies.includes(tech) && <span aria-hidden="true"> ✓</span>}</li>)}
-        </ul>
+        <TechnologyTags technologies={project.technologies} locale={locale} highlighted={selectedTechnologies} />
         <p className={styles.entryType}>{hasCaseStudy ? text.caseStudy : text.archiveEntry}</p>
       </div>
     </article>

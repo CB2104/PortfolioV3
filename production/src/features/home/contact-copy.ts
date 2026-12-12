@@ -6,8 +6,9 @@ import type { ContactIntent } from "./contact-fields";
 export const contactChannels = {
   email: "bastidas.dcesar@gmail.com",
   links: [
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/cesarbastidas-dev/" },
-    { label: "GitHub", href: "https://github.com/CB2104" },
+    { brand: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/cesarbastidas-dev/" },
+    { brand: "github", label: "GitHub", href: "https://github.com/CB2104" },
+    { brand: "instagram", label: "Instagram", href: "https://www.instagram.com/cesar.dan21/" },
   ],
 } as const;
 
@@ -30,6 +31,7 @@ type ContactCopy = {
   sendAction: string;
   retryAction: string;
   sending: string;
+  dismissNotice: string;
   sent: string;
   invalid: string;
   rateLimited: string;
@@ -61,6 +63,7 @@ export const contactCopy = {
     sendAction: "Send message",
     retryAction: "Try again",
     sending: "Sending…",
+    dismissNotice: "Dismiss notification",
     sent: "Message sent. Thanks for getting in touch.",
     invalid: "Check your name, email address and message, then try again.",
     rateLimited: "Please wait a moment and try again.",
@@ -90,6 +93,7 @@ export const contactCopy = {
     sendAction: "Enviar mensaje",
     retryAction: "Reintentar",
     sending: "Enviando…",
+    dismissNotice: "Cerrar notificación",
     sent: "Mensaje enviado. Gracias por escribirme.",
     invalid: "Revisa tu nombre, correo electrónico y mensaje, e inténtalo de nuevo.",
     rateLimited: "Espera un momento y vuelve a intentarlo.",

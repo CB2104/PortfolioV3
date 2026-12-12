@@ -5,6 +5,7 @@
   --project-panel: #e1e3e4;
   --project-rule: #b9b9b9;
 
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   grid-template-areas: "media content";
@@ -18,6 +19,8 @@
 }
 
 .figure {
+  position: relative;
+  z-index: 2;
   grid-area: media;
   display: grid;
   align-content: center;
@@ -27,29 +30,12 @@
   padding: clamp(0.65rem, 1.6dvh, 1.5rem) clamp(1rem, 2.4vw, 2.5rem);
   background: var(--project-panel);
   border-inline-end: 1px solid var(--project-rule);
+  pointer-events: none;
 }
 
 .card[data-layout="copy-first"] .figure {
   border-inline-start: 1px solid var(--project-rule);
   border-inline-end: 0;
-}
-
-.mediaFrame {
-  position: relative;
-  width: 100%;
-  max-inline-size: 49dvh;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border: 1px solid var(--project-rule);
-  background: var(--project-paper);
-}
-
-.caption {
-  margin-block-start: 0.7rem;
-  color: var(--project-muted);
-  font-size: 0.76rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
 }
 
 .content {
@@ -74,7 +60,7 @@
 
 .title {
   color: var(--project-ink);
-  font-size: clamp(1.75rem, min(5.4vw, 6dvh), 4.5rem);
+  font-size: clamp(2rem, min(6.4vw, 9dvh), 6.25rem);
   font-weight: 600;
   line-height: 0.94;
   letter-spacing: -0.065em;
@@ -120,7 +106,8 @@
   overflow-wrap: anywhere;
 }
 
-.casePending {
+.caseLink {
+  display: inline-block;
   max-width: 48ch;
   margin: 0.1rem 0 0;
   padding: 0.6rem 0.75rem;
@@ -129,6 +116,19 @@
   color: var(--project-ink);
   font-size: 0.78rem;
   line-height: 1.45;
+}
+
+.caseLink::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+}
+
+.caseLink:focus-visible,
+.card:has(.caseLink:focus-visible) {
+  outline: 2px solid var(--project-ink);
+  outline-offset: -2px;
 }
 
 @media (max-width: 1023px) {
@@ -142,22 +142,24 @@
   }
 }
 
-@media (max-width: 850px) {
+@media (max-width: 850px) and (min-height: 501px), (max-width: 600px) {
   .card,
   .card[data-layout="copy-first"] {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-    grid-template-areas: "media content";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "media" "content";
   }
 
   .figure,
   .card[data-layout="copy-first"] .figure {
     padding: clamp(0.45rem, 2vw, 1rem);
     border-inline-start: 0;
-    border-inline-end: 1px solid var(--project-rule);
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--project-rule);
   }
 
   .content {
-    padding: clamp(0.65rem, 3vw, 1.25rem);
+    padding: clamp(1rem, 4vw, 1.5rem);
   }
 
   .title {
@@ -165,9 +167,20 @@
   }
 
   .summary { font-size: 0.9rem; line-height: 1.4; }
-  .caption { font-size: 0.68rem; margin-block-start: 0.35rem; }
 }
 
-@media (max-width: 850px), (max-height: 780px) {
-  .details { display: none; }
+@media (max-width: 600px) {
+  .content {
+    gap: 0.45rem;
+    padding-block: 0.85rem;
+  }
+
+  .detailRow {
+    grid-template-columns: minmax(4.75rem, 0.3fr) minmax(0, 1fr);
+  }
+
+  .detailRow dd {
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
 }

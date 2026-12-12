@@ -1,4 +1,4 @@
-import { cancelScrollInertia } from "../../components/layout/document-scroll";
+import { scrollToDocumentElement } from "../../components/layout/document-scroll";
 
 export function createDossierScrollCoordinator(
   request: typeof requestAnimationFrame,
@@ -6,14 +6,11 @@ export function createDossierScrollCoordinator(
 ) {
   let frame: number | undefined;
   return {
-    activate(detail: Pick<HTMLDetailsElement, "open" | "scrollIntoView">) {
+    activate(detail: HTMLDetailsElement) {
       if (frame !== undefined) cancel(frame);
       frame = request(() => {
         frame = undefined;
-        if (detail.open) {
-          cancelScrollInertia();
-          detail.scrollIntoView({ block: "start", behavior: "instant" });
-        }
+        if (detail.open) scrollToDocumentElement(detail);
       });
     },
     dispose() {

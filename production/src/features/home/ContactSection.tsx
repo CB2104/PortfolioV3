@@ -4,6 +4,7 @@ import { contactCopy } from "./contact-copy";
 import { getContactEmailConfig } from "./contact-email-config.server";
 import { DirectCorrespondence } from "./DirectCorrespondence";
 import { ContactMessageForm } from "./ContactMessageForm";
+import { ContactPanel } from "./ContactPanel";
 import styles from "./ContactSection.module.css";
 
 export function ContactSection({ locale }: { locale: Locale }) {
@@ -28,7 +29,9 @@ export function ContactSection({ locale }: { locale: Locale }) {
           <p className={styles.description}>{text.intro}</p>
           <DirectCorrespondence locale={locale} />
         </div>
-        {canSendMessage && <ContactMessageForm locale={locale} />}
+        <ContactPanel>
+          {canSendMessage && <ContactMessageForm locale={locale} />}
+        </ContactPanel>
       </div>
       <ContactCurtain />
     </section>

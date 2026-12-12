@@ -5,6 +5,7 @@ import { projectsHref, type Locale } from "@/i18n";
 import { caseStudies } from "./case-studies";
 import { getProject, isPublicCaseStudy, projects } from "./registry";
 import styles from "./ProjectDetail.module.css";
+import { TechnologyTags } from "../../components/ui/TechnologyTags";
 
 const labels = {
   en: {
@@ -114,7 +115,7 @@ export function ProjectDetail({ slug, locale, overlay = false }: { slug: string;
         </section>
         <section>
           <h2>{text.technologies}</h2>
-          <ul className={styles.technologies}>{project.technologies.map((technology) => <li key={technology}>{technology}</li>)}</ul>
+          <TechnologyTags technologies={project.technologies} locale={locale} />
         </section>
       </div>
 

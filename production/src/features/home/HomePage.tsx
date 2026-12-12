@@ -155,6 +155,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       </main>
 
       <SiteFooter locale={locale} />
+      <div id="contact-notifications" />
     </div>
   );
 }

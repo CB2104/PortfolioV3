@@ -19,9 +19,15 @@
 .timing { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem; font-size: 0.65rem; color: #444; }
 .note { margin: 0; color: #414141; font-size: 0.82rem; line-height: 1.5; }
 
-@container lab-figure (min-width: 760px) {
+@container lab-figure (min-width: 680px) {
   .study { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: start; gap: 1rem 1.25rem; }
   .stage { grid-column: 1; grid-row: 1 / span 2; }
   .controls, .rangeGroup { grid-column: 2; }
   .note, .study > noscript { grid-column: 1 / -1; }
+}
+
+@media (max-height: 780px) {
+  @container lab-figure (min-width: 680px) {
+    .geometry { max-height: 230px; }
+  }
 }

@@ -41,9 +41,18 @@ describe("POST /api/contact", () => {
     vi.unstubAllEnvs();
   });
 
-  it("sends only the fixed template parameters and acknowledges EmailJS acceptance", async () => {
+  it.each([
+    ["es", true, "Recibí tu mensaje"],
+    ["en", false, "I received your message"],
+  ])("sends only the fixed template parameters for %s and acknowledges EmailJS acceptance", async (locale, isSpanish, confirmationSubject) => {
     provider.mockResolvedValueOnce(new Response("OK", { status: 200 }));
-    const body = JSON.stringify({ ...message, to_email: "another@example.net" });
+    const body = JSON.stringify({
+      ...message,
+      locale,
+      to_email: "another@example.net",
+      is_spanish: !isSpanish,
+      confirmation_subject: "Unexpected subject",
+    });
     const response = await POST(contactRequest(body));
 
     expect(response.status).toBe(200);
@@ -67,6 +76,8 @@ describe("POST /api/contact", () => {
         reply_to: "ana@example.net",
         intent: "project",
         message: "Me gustaría conversar sobre un proyecto.",
+        is_spanish: isSpanish,
+        confirmation_subject: confirmationSubject,
       },
     });
   });
@@ -173,6 +184,18 @@ describe("POST /api/contact", () => {
 
     expect(response.status).toBe(status);
     expect(await response.json()).toEqual({ ok: false, code });
+  });
+
+  it("reports the recognized EmailJS failure in development without forwarding provider details", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    provider.mockResolvedValueOnce(new Response("No records found. Details: private-provider-data", { status: 404 }));
+
+    const response = await POST(contactRequest());
+
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ ok: false, code: "delivery_failed" });
+    expect(warn).toHaveBeenCalledExactlyOnceWith("[contact] EmailJS HTTP 404", "Check the Public Key, Service ID and Template ID.");
   });
 
   it("returns a generic error when the provider request times out", async () => {

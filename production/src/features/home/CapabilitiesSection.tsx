@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
+import { ArrowUpRight, PanelsTopLeft } from "lucide-react";
 import { capabilities, dossierCopy, dossierEditorialNote } from "../../content/capabilities";
+import { BrandIcon } from "../../components/ui/BrandIcon";
 import { KineticSectionHeadline } from "../../components/ui/KineticSectionHeadline";
+import { TechnologyTags } from "../../components/ui/TechnologyTags";
 import { DossierMotion } from "./DossierMotion";
 import { InterfaceAnatomy } from "./engineering-lab/InterfaceAnatomy";
 import { SystemArchitecture } from "./engineering-lab/SystemArchitecture";
@@ -12,9 +15,27 @@ import { architectureCopy } from "./engineering-lab/system-architecture";
 import { anatomyCopy } from "./engineering-lab/interface-anatomy";
 import { motionStudyCopy } from "./engineering-lab/motion-study";
 import { qualityGatesCopy } from "./engineering-lab/quality-gates";
-import type { CapabilityContent } from "../../content/types";
+import type { CapabilityContent, DossierCapabilityEvidence } from "../../content/types";
 import type { Locale } from "@/i18n";
 import styles from "./CapabilitiesSection.module.css";
+
+function EvidenceLink({ evidence, locale }: { evidence: DossierCapabilityEvidence; locale: Locale }) {
+  const { href } = evidence.links[0];
+  const github = href.startsWith("https://github.com/");
+
+  return (
+    <a className={styles.evidenceLink} href={href}>
+      <span className={styles.evidenceIcon}>
+        {github ? <BrandIcon name="github" /> : <PanelsTopLeft aria-hidden="true" size={18} />}
+      </span>
+      <span className={styles.evidenceCopy}>
+        <span className={styles.evidenceSource}>{github ? "GitHub" : "The Cesar Times"}</span>
+        <span>{evidence.label[locale]}</span>
+      </span>
+      <ArrowUpRight aria-hidden="true" size={17} />
+    </a>
+  );
+}
 
 function TechnicalFigure({ capability, locale }: { capability: CapabilityContent; locale: Locale }) {
   const { figure, chapter } = capability;
@@ -67,14 +88,22 @@ export function CapabilitiesSection({ locale }: { locale: Locale }) {
               <div className={styles.panelCopy}>
                 <p className={styles.evidenceStatus}>{capability.primaryEvidence.status?.[locale]}</p>
                 <p className={styles.bodyCopy}>{capability.decision.description[locale]}</p>
-                <ul className={styles.panelTechnologies} aria-label={dossierCopy.technologiesLabel[locale]}>
-                  {capability.primaryStack.map(technology => <li key={technology}>{technology}</li>)}
-                </ul>
-                <a className={styles.evidenceLink} href={capability.primaryEvidence.links[0].href}>
-                  {capability.primaryEvidence.label[locale]} <span aria-hidden="true">↗</span>
-                </a>
+                <TechnologyTags technologies={capability.primaryStack} locale={locale} />
+                <EvidenceLink evidence={capability.primaryEvidence} locale={locale} />
               </div>
-              <TechnicalFigure capability={capability} locale={locale} />
+              <div className={styles.practiceColumn}>
+                <TechnicalFigure capability={capability} locale={locale} />
+                <dl className={styles.practiceNotes}>
+                  <div>
+                    <dt>{dossierCopy.benefitLabel[locale]}</dt>
+                    <dd>{capability.decision.benefit[locale]}</dd>
+                  </div>
+                  <div>
+                    <dt>{dossierCopy.tradeOffLabel[locale]}</dt>
+                    <dd>{capability.decision.tradeOff[locale]}</dd>
+                  </div>
+                </dl>
+              </div>
             </div>
           </details>
         ))}

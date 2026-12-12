@@ -33,8 +33,15 @@
 .archPrinciple { color: #414141; font-size: 0.82rem; line-height: 1.5; }
 @container (max-width: 280px) { .archStage { grid-template-columns: 1.7rem minmax(0,1fr); } .archState { grid-column: 2; max-width: none; text-align: start; } }
 
+@container lab-figure (max-width: 420px) {
+  .archLab { gap: 0.55rem; }
+  .archRequest, .archResult { padding: 0.55rem; gap: 0.45rem; }
+  .archStages { gap: 0.45rem; }
+  .archStage { padding: 0.5rem; }
+  .archStage:not(:last-child)::after { height: 0.45rem; }
+}
 @container lab-figure (min-width: 640px) {
-  .archLab { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; }
+  .archLab { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0.75rem; }
   .archControls, .archStages, .archPrinciple, .archLab > noscript { grid-column: 1 / -1; }
 }
 @container lab-figure (640px <= width < 1050px) {

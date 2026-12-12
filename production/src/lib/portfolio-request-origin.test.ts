@@ -14,6 +14,19 @@ describe("portfolio API request origins", () => {
     expect(hasPortfolioRequestOrigin(request("http://localhost:3192/api/contact", "http://127.0.0.1:3192"))).toBe(true);
     expect(hasPortfolioRequestOrigin(request("http://localhost:3192/api/contact", "http://127.0.0.1:3000"))).toBe(false);
   });
+  it("accepts local browser origins when the development server binds to all interfaces", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const target = "http://0.0.0.0:3000/api/contact";
+    expect(hasPortfolioRequestOrigin(request(target, "http://localhost:3000"))).toBe(true);
+    expect(hasPortfolioRequestOrigin(request(target, "http://127.0.0.1:3000"))).toBe(true);
+    expect(hasPortfolioRequestOrigin(request(target, "http://localhost:3001"))).toBe(false);
+    expect(hasPortfolioRequestOrigin(request(target, "https://localhost:3000"))).toBe(false);
+    expect(hasPortfolioRequestOrigin(request(target, "http://other.example:3000"))).toBe(false);
+    expect(hasPortfolioRequestOrigin(request(target, "http://localhost:3000", "cross-site"))).toBe(false);
+
+    vi.stubEnv("NODE_ENV", "production");
+    expect(hasPortfolioRequestOrigin(request(target, "http://localhost:3000"))).toBe(false);
+  });
   it("rejects cross-site browser requests even if their origin matches", () => {
     expect(hasPortfolioRequestOrigin(request("https://a.example/api/chat", "https://a.example", "cross-site"))).toBe(false);
   });

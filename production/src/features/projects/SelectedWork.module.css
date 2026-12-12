@@ -1,8 +1,14 @@
 .section {
-  display: grid;
-  grid-template-rows: auto 1fr;
   border-block-start: 1px solid #111111;
 }
+
+.screen {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-block-size: var(--home-chapter-height);
+}
+
+.screen:first-child { grid-template-rows: auto 1fr; }
 
 .header {
   display: flex;
@@ -39,3 +45,10 @@
   text-underline-offset: 0.3em;
 }
 .archiveLink:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+@media (max-width: 600px) {
+  .header {
+    gap: 0.4rem;
+    padding-block: 0.6rem;
+  }
+}

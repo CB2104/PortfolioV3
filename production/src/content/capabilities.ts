@@ -360,12 +360,12 @@ export const capabilities = [
       es: "En Teslo Backend, una transacción agrupa los cambios de un producto y sus imágenes. Si falla una escritura, se revierte toda la actualización. El servicio se encarga de cerrar la transacción tanto al completarla como al fallar."
       },
       benefit: {
-        en: "Related database changes can be committed or rolled back together.",
-        es: "Los cambios relacionados en la base de datos pueden confirmarse o revertirse juntos."
+        en: "Related changes commit or roll back together.",
+        es: "Los cambios se confirman o revierten juntos."
       },
       tradeOff: {
-        en: "Transactions introduce additional lifecycle and error-handling responsibilities.",
-        es: "Las transacciones introducen responsabilidades adicionales de ciclo de vida y manejo de errores."
+        en: "The service must close the transaction after every outcome.",
+        es: "El servicio debe cerrar la transacción ante cualquier resultado."
       }
     },
     relatedWork: [
@@ -675,12 +675,12 @@ export const capabilities = [
       es: "Construí el Hero del portafolio con tres escenas de partículas. La interacción dispersa los puntos de forma localizada para mantener reconocible el retrato. Una imagen estática conserva la escena con movimiento reducido o cuando WebGL no está disponible."
       },
       benefit: {
-      en: "Visitors can interact without losing the subject of the scene.",
-      es: "Se puede interactuar sin perder de vista la figura de la escena."
+        en: "The portrait stays recognizable during interaction.",
+        es: "El retrato sigue siendo reconocible al interactuar."
       },
       tradeOff: {
-      en: "The particle behavior and the poster framing need to agree across screen sizes.",
-      es: "El movimiento de las partículas y el encuadre de la imagen deben coincidir en distintos tamaños de pantalla."
+        en: "The particles and the poster need matching crops at each size.",
+        es: "Las partículas y el póster necesitan el mismo encuadre en cada tamaño."
       },
     },
     relatedWork: [
@@ -835,12 +835,12 @@ export const capabilities = [
       es: "En SOKY uso comprobaciones específicas para tipos, estilo de código, comportamiento y flujos en navegador. Ejecutarlas por separado me ayuda a distinguir si un fallo al preparar un pedido viene de la lógica de estado o de la interacción que ve el cliente."
       },
       benefit: {
-        en: "Different categories of problems can be identified through focused verification steps.",
-        es: "Distintas categorías de problemas pueden identificarse mediante comprobaciones específicas."
+        en: "A failure points to a specific layer of the application.",
+        es: "Cada fallo apunta a una capa concreta de la aplicación."
       },
       tradeOff: {
-        en: "Maintaining multiple verification layers requires additional configuration, execution time, and test maintenance.",
-        es: "Mantener varias capas de verificación requiere configuración adicional, tiempo de ejecución y mantenimiento de pruebas."
+        en: "Each layer adds configuration, runtime, and test upkeep.",
+        es: "Cada capa añade configuración, tiempo de ejecución y mantenimiento."
       }
     },
     relatedWork: [

@@ -8,6 +8,15 @@ const maxBodyBytes = 24 * 1024;
 const providerTimeoutMs = 8_000;
 const emailAddress = /^[a-z0-9.!#$%&'*+/=?^_\x60{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 
+const emailJsRejectionHints: [RegExp, string][] = [
+  [/no records found|(?:service|template) id.*not found/i, "Check the Public Key, Service ID and Template ID."],
+  [/insufficient authentication scopes|invalid.grant|reconnect/i, "Check the connected email account and its sending permission."],
+  [/recaptcha/i, "Check the template's reCAPTCHA settings."],
+  [/recipient|address|reply.to/i, "Check the recipient and Reply-To fields in the templates."],
+  [/api access|non.browser|server.side|access.?token|private key|forbidden/i, "Check API Settings and the Private Key."],
+  [/quota|limit/i, "Check the EmailJS quota and rate limit."],
+];
+
 const errorCodes = {
   400: "invalid_request",
   403: "forbidden",
@@ -18,6 +27,12 @@ const errorCodes = {
 
 function errorResponse(status: keyof typeof errorCodes) {
   return Response.json({ ok: false, code: errorCodes[status] }, { status });
+}
+
+async function logEmailJsRejection(response: Response) {
+  const detail = await response.text().catch(() => "");
+  const hint = emailJsRejectionHints.find(([pattern]) => pattern.test(detail))?.[1];
+  console.warn(`[contact] EmailJS HTTP ${response.status}`, hint ?? "Unrecognized provider rejection.");
 }
 
 async function readJson(request: Request): Promise<unknown> {
@@ -73,7 +88,15 @@ function getContactMessage(value: unknown) {
   if (!intent || !name || !email || !message) return null;
   if (/[\r\n]/.test(name) || name.includes("\0") || message.includes("\0") || !emailAddress.test(email)) return null;
 
-  return { from_name: name, reply_to: email, intent, message };
+  const isSpanish = input.locale === "es";
+  return {
+    from_name: name,
+    reply_to: email,
+    intent,
+    message,
+    is_spanish: isSpanish,
+    confirmation_subject: isSpanish ? "Recibí tu mensaje" : "I received your message",
+  };
 }
 
 export async function POST(request: Request) {
@@ -100,11 +123,19 @@ export async function POST(request: Request) {
       signal: AbortSignal.timeout(providerTimeoutMs),
     });
 
+    if (response.status !== 200 && process.env.NODE_ENV === "development") {
+      await logEmailJsRejection(response);
+    } else {
+      void response.body?.cancel().catch(() => {});
+    }
     // EmailJS documents HTTP 200 as acceptance.
-    void response.body?.cancel().catch(() => {});
     if (response.status === 200) return Response.json({ ok: true });
     if (response.status === 429) return errorResponse(429);
-  } catch {
+  } catch (error) {
+    if (process.env.NODE_ENV === "development") {
+      const timedOut = error instanceof Error && error.name === "TimeoutError";
+      console.warn("[contact] EmailJS connection failed.", timedOut ? "Request timed out." : "Connection error.");
+    }
     return errorResponse(502);
   }
 

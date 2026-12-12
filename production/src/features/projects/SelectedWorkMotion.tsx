@@ -1,12 +1,15 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { createContext, useRef, useState, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useMotionPreference } from "../../components/ui/MotionPreferenceProvider";
+import { createPreviewCoordinator, type PreviewCoordinator } from "./media/preview-coordinator";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+export const SelectedWorkPreviewContext = createContext<PreviewCoordinator | null>(null);
 
 export function SelectedWorkMotion({
   className,
@@ -18,6 +21,7 @@ export function SelectedWorkMotion({
   const scope = useRef<HTMLDivElement>(null);
   const revealedCards = useRef(new WeakSet<HTMLElement>());
   const { reducedMotion } = useMotionPreference();
+  const [previewCoordinator] = useState(createPreviewCoordinator);
 
   useGSAP(
     () => {
@@ -69,8 +73,10 @@ export function SelectedWorkMotion({
   );
 
   return (
-    <div ref={scope} className={className}>
-      {children}
-    </div>
+    <SelectedWorkPreviewContext.Provider value={previewCoordinator}>
+      <div ref={scope} className={className}>
+        {children}
+      </div>
+    </SelectedWorkPreviewContext.Provider>
   );
 }

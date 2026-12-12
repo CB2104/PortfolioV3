@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n";
+import { BrandIcon } from "../../components/ui/BrandIcon";
 import { useMotionPreference } from "../../components/ui/MotionPreferenceProvider";
 import { contactChannels, contactCopy } from "./contact-copy";
 import styles from "./ContactSection.module.css";
@@ -60,9 +61,11 @@ export function DirectCorrespondence({ locale }: { locale: Locale }) {
         {status === "copied" ? text.copied : status === "error" ? text.copyError : ""}
       </p>
       <ul className={styles.socialLinks}>
-        {contactChannels.links.map(({ label, href }) => (
-          <li key={href}>
-            <a href={href}>{label}<span className={styles.arrow} aria-hidden="true">↗</span></a>
+        {contactChannels.links.map(({ brand, label, href }) => (
+          <li key={brand}>
+            <a href={href} aria-label={label} title={label}>
+              <BrandIcon name={brand} />
+            </a>
           </li>
         ))}
       </ul>

@@ -1,4 +1,5 @@
 import { KineticSectionHeadline } from "../../components/ui/KineticSectionHeadline";
+import { TechnologyTags } from "../../components/ui/TechnologyTags";
 import Link from "../../components/layout/page-transition/TransitionLink";
 import { projectsHref, type Locale } from "@/i18n";
 import type { ProjectPreview } from "./project-preview-copy";
@@ -8,9 +9,11 @@ import styles from "./ProjectCard.module.css";
 export function ProjectCard({
   project,
   locale,
+  technologies,
 }: {
   project: ProjectPreview;
   locale: Locale;
+  technologies: readonly string[];
 }) {
   const titleId = `project-${project.id}-title`;
 
@@ -22,12 +25,7 @@ export function ProjectCard({
       aria-labelledby={titleId}
     >
       <figure className={styles.figure} data-project-media="">
-        <div className={styles.mediaFrame}>
-          <ProjectMedia media={project.media} />
-        </div>
-        <figcaption className={styles.caption}>
-          {project.mediaCaption}
-        </figcaption>
+        <ProjectMedia media={project.media} name={project.name} locale={locale} caption={project.mediaCaption} />
       </figure>
 
       <div className={styles.content}>
@@ -38,6 +36,7 @@ export function ProjectCard({
         <p className={styles.summary} data-project-summary="">
           {project.summary}
         </p>
+        <TechnologyTags technologies={technologies} locale={locale} />
 
         <dl className={styles.details}>
           <div className={styles.detailRow}>
@@ -50,8 +49,10 @@ export function ProjectCard({
           </div>
         </dl>
 
-        <p className={styles.casePending} data-project-lines="">
-          <Link href={`${projectsHref(locale)}/${project.id}`}>{locale === "en" ? "View case study" : "Ver caso de estudio"} ↗</Link>
+        <p data-project-lines="">
+          <Link className={styles.caseLink} href={`${projectsHref(locale)}/${project.id}`}>
+            {locale === "en" ? `View ${project.name} case study` : `Ver caso de ${project.name}`} <span aria-hidden="true">↗</span>
+          </Link>
         </p>
       </div>
     </article>

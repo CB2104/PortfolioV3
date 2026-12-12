@@ -37,8 +37,6 @@ export type SelectedWorkPreviewCopy = Readonly<{
   projects: readonly ProjectPreview[];
 }>;
 
-// Temporary preview fixture based on the supplied evidence reports.
-// Move reviewed public content to src/content/projects.ts before publication.
 export const selectedWorkPreviewCopy = {
   en: {
     title: "Selected work",
@@ -49,16 +47,16 @@ export const selectedWorkPreviewCopy = {
         name: "SOKY",
         category: "Restaurant ordering prototype",
         summary:
-          "An in-development restaurant experience designed to take SOKY's menu beyond Instagram, from browsing dishes to preparing a WhatsApp request.",
+          "An online menu for browsing SOKY’s dishes and drafting an order message for WhatsApp.",
         contributionLabel: "Contribution",
         contribution:
-          "Product direction, visual exploration and frontend work, with AI supporting review and iteration.",
+          "I designed the order flow and built most of the frontend with support from Codex.",
         statusLabel: "Project status",
         status:
-          "The customer and admin interfaces are advanced prototypes. The frontend demo uses mock data; the backend is in development.",
+          "Storefront and admin prototypes use mock data. Backend in development.",
         mediaPlacement: "media-first",
         mediaCaption:
-          "Preview of the SOKY ordering experience.",
+          "SOKY’s homepage carousel.",
         media: {
           kind: "image",
           src: "/projects/soky/soky-poster.webp",
@@ -74,30 +72,30 @@ export const selectedWorkPreviewCopy = {
         name: "Mojito",
         category: "Cocktail landing page migration",
         summary:
-          "I migrated the cocktail landing page from Vite/React to Next.js App Router and TypeScript, then adapted the GSAP behavior across screen sizes.",
+          "A migration of the Velvet Pour cocktail landing page from Vite to Next.js App Router and TypeScript.",
         contributionLabel: "Contribution",
         contribution:
-          "My work centered on code migration, TypeScript conversion, responsive GSAP timelines and navigation behavior.",
+          "I converted the React components to TypeScript and adapted the GSAP timelines, section links and cocktail carousel.",
         statusLabel: "Project status",
         status:
           "Personal learning project based on GSAP Cocktails by JavaScript Mastery.",
         mediaPlacement: "copy-first",
         mediaCaption:
-          "César's migration preview. Original concept and assets by JavaScript Mastery (Adrian Hajdin).",
+          "Video and image reveals on scroll. Original concept and assets by JavaScript Mastery (Adrian Hajdin).",
         media: {
           kind: "image",
           src: "/projects/mojito/mojito-poster.webp",
           preview: { src: "/projects/mojito/mojito-preview.mp4" },
           width: 1280,
           height: 720,
-          alt: "Mojito cocktail landing page with a dark background, a large title, lime and cocktail imagery.",
+          alt: "Velvet Pour’s dark opening section with a cocktail glass, lime and drink menu.",
           unavailable: "The Mojito preview could not be loaded.",
         },
       },
     ],
   },
   es: {
-    title: "PROYECTOS SELECCIONADOS",
+    title: "Proyectos seleccionados",
     projects: [
       {
         id: "soky",
@@ -105,16 +103,16 @@ export const selectedWorkPreviewCopy = {
         name: "SOKY",
         category: "Prototipo de pedidos para restaurante",
         summary:
-          "Experiencia de restaurante en desarrollo que busca llevar el menú de SOKY más allá de Instagram, desde explorar platos hasta preparar una solicitud por WhatsApp.",
+          "Un menú web para explorar platos y preparar un mensaje de pedido para WhatsApp.",
         contributionLabel: "Aportación",
         contribution:
-          "Dirección de producto, exploración visual y desarrollo frontend, con apoyo de IA para revisar e iterar.",
+          "Diseñé el flujo de pedido y desarrollé la mayor parte del frontend con apoyo de Codex.",
         statusLabel: "Estado del proyecto",
         status:
-          "Las interfaces de cliente y administración son prototipos avanzados. La demo del frontend usa datos mock; el backend está en desarrollo.",
+          "Tienda y panel de administración en prototipo, con datos simulados. Backend en desarrollo.",
         mediaPlacement: "media-first",
         mediaCaption:
-          "Vista previa de la experiencia de pedidos de SOKY.",
+          "Carrusel de la portada de SOKY.",
         media: {
           kind: "image",
           src: "/projects/soky/soky-poster.webp",
@@ -130,27 +128,26 @@ export const selectedWorkPreviewCopy = {
         name: "Mojito",
         category: "Migración de landing de cócteles",
         summary:
-          "Migré la landing de cócteles de Vite/React a Next.js App Router y TypeScript, y adapté el comportamiento de GSAP a distintos tamaños de pantalla.",
+          "Migración de la página de cócteles Velvet Pour de Vite a Next.js App Router y TypeScript.",
         contributionLabel: "Aportación",
         contribution:
-          "Mi trabajo se centró en migrar el código, convertirlo a TypeScript y adaptar secuencias GSAP y navegación.",
+          "Convertí los componentes de React a TypeScript y adapté las secuencias de GSAP, los enlaces entre secciones y el carrusel de cócteles.",
         statusLabel: "Estado del proyecto",
         status:
           "Proyecto personal de aprendizaje basado en GSAP Cocktails de JavaScript Mastery.",
         mediaPlacement: "copy-first",
         mediaCaption:
-          "Vista de la migración de César. Concepto y recursos originales de JavaScript Mastery (Adrian Hajdin).",
+          "Vídeo y aparición de imágenes al desplazarse. Concepto y recursos originales de JavaScript Mastery (Adrian Hajdin).",
         media: {
           kind: "image",
           src: "/projects/mojito/mojito-poster.webp",
           preview: { src: "/projects/mojito/mojito-preview.mp4" },
           width: 1280,
           height: 720,
-          alt: "Landing de cócteles Mojito con fondo oscuro, título grande, lima e imágenes de cócteles.",
+          alt: "Portada oscura de Velvet Pour con una copa, lima y carta de bebidas.",
           unavailable: "No se pudo cargar la vista previa de Mojito.",
         },
       },
-      
     ],
   },
 } satisfies Record<Locale, SelectedWorkPreviewCopy>;

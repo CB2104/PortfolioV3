@@ -1,4 +1,3 @@
-.media,
 .image,
 .placeholder {
   display: block;
@@ -6,9 +5,30 @@
   height: 100%;
 }
 
+.media,
+.caption {
+  width: 100%;
+  max-inline-size: 94dvh;
+}
+
 .media {
   position: relative;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
+  border: 1px solid var(--project-rule);
+  background: var(--project-paper);
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-block-start: 0.45rem;
+  color: var(--project-muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .image,
@@ -26,17 +46,19 @@
   transition: filter 150ms ease;
 }
 
-.media[data-eligible="true"] .image {
-  filter: grayscale(1);
+@media (hover: hover) and (pointer: fine) {
+  .media[data-preview-hover="true"]:not([data-preview-state="playing"]) .image {
+    filter: grayscale(1);
+  }
 }
 
-.media[data-active="true"] .image {
-  filter: grayscale(0);
-}
-
-.media[data-presented="true"] .image {
+.media[data-preview-state="playing"] :is(.image, .placeholder) {
   opacity: 0;
   transition: filter 150ms ease, opacity 150ms ease;
+}
+
+.media[data-preview-reduced="true"] :is(.image, .placeholder) {
+  transition: none;
 }
 
 .video {
@@ -44,6 +66,8 @@
 }
 
 .placeholder {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   padding: 1.25rem;
@@ -54,4 +78,46 @@
   line-height: 1.5;
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+.control,
+.feedback {
+  padding: 0.35rem 0.6rem;
+  background: #111;
+  color: #f7f7f6;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+.control {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.45rem;
+  border: 1px solid #b9b9b9;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.control:focus-visible {
+  outline: 2px solid #f7f7f6;
+  outline-offset: -4px;
+}
+
+.feedback {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0.5rem;
+  inset-block-start: 0.5rem;
+  width: fit-content;
+}
+
+.feedback:empty {
+  padding: 0;
+}
+
+@media (max-width: 850px) {
+  .caption { font-size: 0.68rem; }
 }
