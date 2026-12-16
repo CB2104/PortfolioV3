@@ -50,8 +50,8 @@ export function filterProjects(projects: readonly ProjectRecord[], filters: Arch
   }).filter(({ matchCount, matchesQuery }) => matchesQuery && (selected.size === 0 || matchCount > 0))
     .sort((a, b) => {
       if (filters.sort === "auto" && selected.size > 0 && a.matchCount !== b.matchCount) return b.matchCount - a.matchCount;
-      const aDate = a.project.publishedAt;
-      const bDate = b.project.publishedAt;
+      const aDate = a.project.publishedAt ?? "";
+      const bDate = b.project.publishedAt ?? "";
       const undatedLast = Number(!aDate) - Number(!bDate);
       const byDate = undatedLast || (filters.sort === "oldest" ? aDate.localeCompare(bDate) : bDate.localeCompare(aDate));
       const byName = a.project.title.localeCompare(b.project.title, locale);

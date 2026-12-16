@@ -1,7 +1,9 @@
 import { homeHref, projectsHref } from "@/i18n";
 import type { Locale } from "@/i18n";
 
-export type SitePage = "home" | "projects";
+export type SitePage = "home" | "projects" | "case";
+/** Case-study pages sit under Projects but have their own chapters and a slug-aware language switch. */
+export type CaseNavigation = Readonly<{ slug: string; chapters: readonly { id: string; label: string }[] }>;
 export type NavigationLabels = {
   work: string;
   expertise: string;
@@ -34,7 +36,8 @@ const navigationCopy = {
   },
 } as const;
 
-export function createSiteNavigation(locale: Locale, page: SitePage, labels: NavigationLabels) {
+export function createSiteNavigation(locale: Locale, page: SitePage, labels: NavigationLabels, caseStudy?: CaseNavigation) {
+  if (page === "case" && !caseStudy) throw new Error('createSiteNavigation: page "case" requires caseStudy');
   const copy = navigationCopy[locale];
   const home = homeHref(locale);
   const projects = projectsHref(locale);
@@ -43,11 +46,11 @@ export function createSiteNavigation(locale: Locale, page: SitePage, labels: Nav
     { id: "about", label: labels.about },
     { id: "contact", label: labels.contact },
   ] as const;
-  const chapters = page === "home" ? [
+  const chapters: readonly { id: string; label: string }[] = page === "home" ? [
     { id: "hero", label: copy.welcome },
     { id: "work", label: labels.work },
     ...sharedHomeChapters,
-  ] : [
+  ] : page === "case" ? (caseStudy?.chapters ?? []) : [
     { id: "archive-intro", label: copy.archive },
     { id: "archive-index", label: copy.projectIndex },
   ];
@@ -55,7 +58,7 @@ export function createSiteNavigation(locale: Locale, page: SitePage, labels: Nav
     id: "global", label: copy.global,
     links: [
       { href: home, label: copy.home, current: page === "home" },
-      { href: projects, label: copy.projects, current: page === "projects" },
+      { href: projects, label: copy.projects, current: page !== "home" },
     ],
   };
   const local: NavigationGroup = {
@@ -66,7 +69,7 @@ export function createSiteNavigation(locale: Locale, page: SitePage, labels: Nav
       label: locale === "es" && id === "work" ? "Destacados" : label,
     })),
   };
-  const homeShortcuts: NavigationGroup[] = page === "projects" ? [{
+  const homeShortcuts: NavigationGroup[] = page !== "home" ? [{
     id: "home-shortcuts", label: copy.homeShortcuts,
     links: sharedHomeChapters.map(({ id, label }) => ({ href: `${home}#${id}`, label })),
   }] : [];
@@ -78,6 +81,10 @@ export function createSiteNavigation(locale: Locale, page: SitePage, labels: Nav
   ];
   const mobileGroups: readonly NavigationGroup[] = [global, local, ...homeShortcuts];
 
-  return { chapters, desktopGroups, mobileGroups, home, alternateLocaleHref:
-    page === "home" ? homeHref(locale === "en" ? "es" : "en") : projectsHref(locale === "en" ? "es" : "en") };
+  const otherLocale: Locale = locale === "en" ? "es" : "en";
+  const alternateLocaleHref = page === "home" ? homeHref(otherLocale)
+    : page === "case" ? `${projectsHref(otherLocale)}/${caseStudy?.slug ?? ""}`
+    : projectsHref(otherLocale);
+
+  return { chapters, desktopGroups, mobileGroups, home, alternateLocaleHref };
 }

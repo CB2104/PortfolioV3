@@ -1,13 +1,13 @@
 import Link from "./page-transition/TransitionLink";
 import type { Locale } from "@/i18n";
-import { createSiteNavigation, type SitePage } from "./site-navigation";
+import { createSiteNavigation, type CaseNavigation, type SitePage } from "./site-navigation";
 import styles from "./Header.module.css";
 import { EditorialChapterRail } from "./EditorialChapterRail";
 import { MobileNavigation } from "./MobileNavigation";
 import { DesktopNavigation } from "./DesktopNavigation";
 import { MotionPreferenceControl } from "../ui/MotionPreferenceControl";
 
-type HeaderLabels = {
+export type HeaderLabels = {
   brand: string;
   navigation: string;
   switchLanguage: string;
@@ -29,13 +29,14 @@ type HeaderProps = {
   locale: Locale;
   labels: HeaderLabels;
   page?: SitePage;
+  caseStudy?: CaseNavigation;
 };
 
-export function Header({ locale, labels, page = "home" }: HeaderProps) {
+export function Header({ locale, labels, page = "home", caseStudy }: HeaderProps) {
   const otherLocale: Locale = locale === "en" ? "es" : "en";
   // Both menus use the complete directory (including the first local chapter).
   const { chapters, mobileGroups: navigationGroups, home, alternateLocaleHref } =
-    createSiteNavigation(locale, page, labels);
+    createSiteNavigation(locale, page, labels, caseStudy);
 
   return (
     <header className={styles.header}>

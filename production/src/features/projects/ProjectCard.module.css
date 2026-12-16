@@ -83,6 +83,7 @@
   padding-block-start: 0.55rem;
   border-block-start: 1px solid var(--project-rule);
 }
+.compactDetails { display: none; }
 
 .detailRow {
   display: grid;
@@ -183,4 +184,29 @@
     font-size: 0.875rem;
     line-height: 1.35;
   }
+}
+
+@media (max-width: 420px) and (max-height: 740px), (orientation: landscape) and (max-height: 500px) {
+  .card { --project-preview-width: 36dvh; }
+  .figure, .card[data-layout="copy-first"] .figure { padding: 0.45rem 0.75rem; }
+  .content { gap: 0.35rem; padding: 0.55rem 0.75rem; }
+  .title { font-size: clamp(1.6rem, 5vw, 2.6rem); }
+  .summary { font-size: 0.875rem; line-height: 1.35; }
+  .details { gap: 0.3rem; margin: 0; padding-block-start: 0.35rem; }
+  .content > .details { display: none; }
+  .compactDetails { position: relative; z-index: 2; display: block; inline-size: 100%; }
+  .compactDetails summary { min-block-size: 44px; padding: 0.75rem 0.15rem; color: var(--project-muted); font-size: 0.82rem; cursor: pointer; }
+  .detailRow { display: block; }
+  .detailRow dt, .detailRow dd { display: inline; }
+  .detailRow dt { margin-inline-end: 0.45rem; font-weight: 650; }
+  .detailRow dd { font-size: 0.82rem; line-height: 1.35; }
+  .caseLink { display: inline-flex; align-items: center; gap: 0.35rem; min-block-size: 44px; padding-block: 0.4rem; }
+}
+
+@media (orientation: landscape) and (601px <= width <= 1023px) and (max-height: 500px) {
+  .card { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .card[data-layout="copy-first"] { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .card { --project-preview-width: 60dvh; }
+  .content { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: start; }
+  .content > :not(.compactDetails, :last-child), .compactDetails[open] { grid-column: 1 / -1; }
 }

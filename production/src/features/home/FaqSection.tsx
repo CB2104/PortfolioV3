@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n";
+import { FaqDisclosure } from "./FaqDisclosure";
 import styles from "./FaqSection.module.css";
 
 const content = {
@@ -29,7 +30,7 @@ export function FaqSection({ locale }: { locale: Locale }) {
       <header className={styles.header}><h2 id="faq-title">{copy.title}</h2></header>
       <div className={styles.list}>
         {copy.items.map((item, index) => (
-          <details className={styles.item} key={item.question}>
+          <FaqDisclosure key={item.question}>
             <summary className={styles.question}>
               <span>{item.question}</span><span className={styles.icon} aria-hidden="true" />
             </summary>
@@ -39,7 +40,7 @@ export function FaqSection({ locale }: { locale: Locale }) {
                 <> <a className={styles.contactLink} href="#contact">{locale === "es" ? "Ir a contacto" : "Go to contact"}</a>.</>
               )}
             </p>
-          </details>
+          </FaqDisclosure>
         ))}
       </div>
     </section>

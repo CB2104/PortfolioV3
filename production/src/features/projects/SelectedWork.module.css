@@ -52,3 +52,8 @@
     padding-block: 0.6rem;
   }
 }
+
+@media (max-width: 420px) and (max-height: 740px), (orientation: landscape) and (max-height: 500px) {
+  .header { min-height: 44px; gap: 0.35rem 0.65rem; padding: 0.35rem 0.75rem; }
+  .title { font-size: clamp(1.2rem, 4.8vw, 1.6rem); }
+}

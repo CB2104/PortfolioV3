@@ -13,6 +13,8 @@
 .list { max-inline-size: 65rem; }
 .item { border-block-end: 1px solid #777; }
 .item:first-child { border-block-start: 1px solid #777; }
+.item[data-faq-animating] { overflow: clip; }
+.item[data-faq-animating] .question:focus-visible { outline-offset: -3px; }
 .question {
   display: flex;
   align-items: center;
@@ -31,7 +33,8 @@
 .icon { position: relative; flex: 0 0 1.1rem; block-size: 1.1rem; }
 .icon::before, .icon::after { position: absolute; inset: 50% 0 auto; block-size: 2px; background: currentColor; content: ""; }
 .icon::after { transform: rotate(90deg); }
-.item[open] .icon::after { display: none; }
+.item[open]:not([data-faq-animating="closed"]) .icon::after { transform: rotate(0deg); }
+.item[data-faq-animating] .icon::after { transition: transform 200ms ease-out; }
 .answer { max-inline-size: 60ch; margin: 0; padding: 0 2.25rem 1.25rem 0; color: #e3e3e3; font-size: 1rem; line-height: 1.65; }
 .answer .contactLink { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
 .answer .contactLink:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }

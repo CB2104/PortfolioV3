@@ -15,6 +15,7 @@
 .archChoice input:focus-visible + span { outline: 2px solid currentColor; outline-offset: -4px; }
 .archChoice input:disabled { cursor: default; }
 .archStages { display: grid; gap: 0.65rem; list-style: none; padding: 0; margin: 0; min-width: 0; }
+.archStages:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .archStage { display: grid; grid-template-columns: 1.7rem minmax(0,1fr) auto; gap: 0.5rem; align-items: start; border: 1px solid var(--dossier-rule, #b9b9b9); padding: 0.65rem; position: relative; min-width: 0; overflow-wrap: anywhere; }
 .archStage:not(:last-child)::after { content: ""; position: absolute; width: 1px; height: 0.65rem; left: 1.45rem; top: 100%; background: #777; }
 .archStage[data-state="current"] { background: #111; color: #f7f7f6; border-color: #111; }
@@ -56,4 +57,25 @@
   .archStage { grid-template-columns: 1.7rem minmax(0, 1fr); align-content: start; }
   .archStage:not(:last-child)::after { width: .5rem; height: 1px; left: 100%; top: 1.4rem; }
   .archState { grid-column: 2; text-align: start; }
+}
+
+@media (max-width: 380px) and (max-height: 740px), (orientation: landscape) and (max-height: 500px) {
+  @container lab-figure (width < 640px) {
+    .archLab { gap: 0.45rem; }
+    .archStages {
+      grid-auto-flow: column;
+      grid-auto-columns: min(78%, 12rem);
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding-block-end: 0.35rem;
+    }
+    .archStage { grid-template-columns: auto minmax(0, 1fr); padding: 0.45rem; gap: 0.25rem 0.45rem; }
+    .archState { grid-area: 1 / 2; max-width: none; text-align: end; }
+    .archStageBody { grid-column: 1 / -1; }
+    .archStage:not(:last-child)::after { display: none; }
+  }
+  @container lab-figure (370px <= width < 640px) {
+    .archLab { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .archControls, .archStages, .archPrinciple, .archLab > noscript { grid-column: 1 / -1; }
+  }
 }

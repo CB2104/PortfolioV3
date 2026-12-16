@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Locale } from "@/i18n";
 import { architectureCopy as copy, architectureStages, changeRequestStep, getRequestStatus, lastRequestStep, requestPayload, type RequestScenario, type RequestStep } from "./system-architecture";
 import styles from "./SystemArchitecture.module.css";
@@ -12,6 +12,7 @@ const serverSnapshot = () => false;
 export function SystemArchitecture({ locale }: { locale: Locale }) {
   const [scenario, setScenario] = useState<RequestScenario>("valid");
   const [step, setStep] = useState<RequestStep>(0);
+  const stages = useRef<HTMLOListElement>(null);
   const interactive = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
   const status = getRequestStatus(step, scenario);
   const selectScenario = (next: RequestScenario) => {
@@ -19,6 +20,16 @@ export function SystemArchitecture({ locale }: { locale: Locale }) {
     setStep(0);
   };
   const result = status === "rejected" ? copy.rejected[locale] : architectureStages[step].result[locale];
+
+  useEffect(() => {
+    const list = stages.current;
+    const current = list?.children.item(step);
+    if (!list || !current || list.scrollWidth <= list.clientWidth) return;
+    const viewport = list.getBoundingClientRect();
+    const stage = current.getBoundingClientRect();
+    if (stage.left < viewport.left) list.scrollLeft += stage.left - viewport.left;
+    else if (stage.right > viewport.right) list.scrollLeft += stage.right - viewport.right;
+  }, [step]);
   return (
     <div className={styles.archLab}>
       <div className={styles.archRequest}>
@@ -49,7 +60,7 @@ export function SystemArchitecture({ locale }: { locale: Locale }) {
         <button type="button" disabled={!interactive} onClick={() => setStep(0)}>{copy.reset[locale]}</button>
         <button type="button" disabled={!interactive} aria-disabled={step === lastRequestStep(scenario)} onClick={() => setStep(s => changeRequestStep(s, 1, scenario))}>{copy.next[locale]} →</button>
       </div>
-      <ol className={styles.archStages} aria-label={copy.pipeline[locale]}>
+      <ol ref={stages} className={styles.archStages} aria-label={copy.pipeline[locale]} tabIndex={0}>
         {architectureStages.map((stage, index) => {
           const state = index === step ? "current" : status === "rejected" && index > step ? "skipped" : index < step ? "visited" : "waiting";
           return (

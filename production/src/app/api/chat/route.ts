@@ -6,7 +6,11 @@ import {
   readPage,
   replyLinks,
 } from "@/features/chatbot/chat-context.server";
-import { MAX_CHAT_MESSAGE_LENGTH, type ChatQuestion } from "@/features/chatbot/chat-contract";
+import {
+  MAX_CHAT_MESSAGE_LENGTH,
+  type ChatHistoryItem,
+  type ChatQuestion,
+} from "@/features/chatbot/chat-contract";
 import {
   BodyTooLarge,
   generateAnswer,
@@ -17,22 +21,74 @@ import {
 
 const MAX_REQUEST_BYTES = 4096;
 const TIMEOUT_MS = 8000;
+const ALLOWED_KEYS = new Set(["locale", "pathname", "message", "history"]);
 
 function json(body: unknown, status = 200) {
-  return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+  return Response.json(body, {
+    status,
+    headers: { "Cache-Control": "no-store" },
+  });
+}
+
+function parseHistory(raw: unknown): ChatHistoryItem[] | null {
+  if (!Array.isArray(raw)) return null;
+  const items: ChatHistoryItem[] = [];
+
+  for (const entry of raw.slice(-8)) {
+    if (!isRecord(entry)) return null;
+    const entryKeys = Object.keys(entry);
+    if (entryKeys.length !== 2 || !("role" in entry) || !("content" in entry)) {
+      return null;
+    }
+    const { role, content } = entry;
+    if (role !== "user" && role !== "assistant") return null;
+    if (typeof content !== "string") return null;
+
+    const trimmed = content.trim().slice(0, MAX_CHAT_MESSAGE_LENGTH);
+    if (trimmed) items.push({ role, content: trimmed });
+  }
+
+  return items;
 }
 
 function readQuestion(body: unknown): ChatQuestion | null {
-  if (!isRecord(body) || Object.keys(body).length !== 3) return null;
-  const { locale, pathname, message } = body;
+  if (!isRecord(body)) return null;
+  const keys = Object.keys(body);
+  if (keys.length < 3 || keys.length > 4) return null;
+  if (keys.some((k) => !ALLOWED_KEYS.has(k))) return null;
+
+  const { locale, pathname, message, history } = body;
   if (locale !== "en" && locale !== "es") return null;
   if (
-    typeof pathname !== "string" || pathname.length > 256 ||
-    !pathname.startsWith("/") || pathname.startsWith("//") || /[\s?#\\]/u.test(pathname)
-  ) return null;
-  if (typeof message !== "string" || message.length > MAX_CHAT_MESSAGE_LENGTH || !message.trim()) return null;
+    typeof pathname !== "string" ||
+    pathname.length > 256 ||
+    !pathname.startsWith("/") ||
+    pathname.startsWith("//") ||
+    /[\s?#\\]/u.test(pathname)
+  ) {
+    return null;
+  }
+  if (
+    typeof message !== "string" ||
+    message.length > MAX_CHAT_MESSAGE_LENGTH ||
+    !message.trim()
+  ) {
+    return null;
+  }
 
-  return { locale, pathname, message: message.trim() };
+  let parsedHistory: ChatHistoryItem[] | undefined;
+  if (history !== undefined) {
+    const validHistory = parseHistory(history);
+    if (!validHistory) return null;
+    if (validHistory.length > 0) parsedHistory = validHistory;
+  }
+
+  return {
+    locale,
+    pathname,
+    message: message.trim(),
+    ...(parsedHistory ? { history: parsedHistory } : {}),
+  };
 }
 
 export async function POST(request: Request) {
@@ -42,7 +98,10 @@ export async function POST(request: Request) {
   if (!hasPortfolioRequestOrigin(request)) {
     return json({ error: "forbidden" }, 403);
   }
-  if (request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+  if (
+    request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !==
+    "application/json"
+  ) {
     return json({ error: "invalid" }, 415);
   }
 
@@ -63,10 +122,29 @@ export async function POST(request: Request) {
     const question = readQuestion(body);
     if (!question) return json({ error: "invalid" }, 400);
 
-    const { locale, pathname, message } = question;
+    const { locale, pathname, message, history } = question;
     const page = readPage(locale, pathname);
-    const answer = await generateAnswer(config, buildInstruction(locale, page), message, signal);
-    if (!answer || answer.includes(OUT_OF_SCOPE)) return json(deferredReply(locale));
+    const baseInstruction = buildInstruction(locale, page);
+    const historyContext =
+      history && history.length > 0
+        ? `\n\nConversation context:\n${history
+            .map(
+              (turn) =>
+                `${turn.role === "assistant" ? "Assistant" : "Visitor"}: ${turn.content}`,
+            )
+            .join("\n")}`
+        : "";
+
+    const answer = await generateAnswer(
+      config,
+      `${baseInstruction}${historyContext}`,
+      message,
+      signal,
+    );
+
+    if (!answer || answer.includes(OUT_OF_SCOPE)) {
+      return json(deferredReply(locale));
+    }
 
     return json({ answer, links: replyLinks(locale, page, message) });
   } catch {

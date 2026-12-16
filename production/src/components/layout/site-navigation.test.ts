@@ -48,3 +48,38 @@ describe("site navigation", () => {
     expect(model.chapters[1]?.label).toBe("Proyectos");
   });
 });
+
+describe("case study navigation", () => {
+  const caseStudy = (label: string) => ({
+    slug: "soky",
+    chapters: [
+      { id: "case-overview", label },
+      { id: "context", label: "Context" },
+      { id: "evidence", label: "Evidence" },
+    ],
+  });
+  const expectations = [
+    ["en", "/", "/projects", "/es/projects/soky"],
+    ["es", "/es", "/es/projects", "/projects/soky"],
+  ] as const satisfies readonly (readonly [Locale, string, string, string])[];
+
+  for (const [locale, home, projects, alternate] of expectations) {
+    it(`keeps the slug on the language switch and exposes case chapters: ${locale}`, () => {
+      const model = createSiteNavigation(locale, "case", labels[locale], caseStudy("Overview"));
+      expect(model.home).toBe(home);
+      expect(model.alternateLocaleHref).toBe(alternate);
+      expect(model.chapters.map(({ id }) => id)).toEqual(["case-overview", "context", "evidence"]);
+      const routes = model.mobileGroups.find(({ id }) => id === "global")?.links;
+      expect(routes?.map(({ href }) => href)).toEqual([home, projects]);
+      expect(routes?.filter(({ current }) => current).map(({ href }) => href)).toEqual([projects]);
+      expect(model.desktopGroups.find(({ id }) => id === "chapters")?.links.map(({ href }) => href))
+        .toEqual(["#context", "#evidence"]);
+      expect(model.mobileGroups.find(({ id }) => id === "home-shortcuts")?.links.map(({ href }) => href))
+        .toEqual(["capabilities", "about", "contact"].map((id) => `${home}#${id}`));
+    });
+  }
+
+  it("fails loudly when the case study model is missing", () => {
+    expect(() => createSiteNavigation("en", "case", labels.en)).toThrow(/requires caseStudy/);
+  });
+});

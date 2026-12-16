@@ -16,6 +16,18 @@ export function ProjectCard({
   technologies: readonly string[];
 }) {
   const titleId = `project-${project.id}-title`;
+  const details = (
+    <dl className={styles.details}>
+      <div className={styles.detailRow}>
+        <dt data-project-lines="">{project.contributionLabel}</dt>
+        <dd data-project-lines="">{project.contribution}</dd>
+      </div>
+      <div className={styles.detailRow}>
+        <dt data-project-lines="">{project.statusLabel}</dt>
+        <dd data-project-lines="">{project.status}</dd>
+      </div>
+    </dl>
+  );
 
   return (
     <article
@@ -38,16 +50,11 @@ export function ProjectCard({
         </p>
         <TechnologyTags technologies={technologies} locale={locale} />
 
-        <dl className={styles.details}>
-          <div className={styles.detailRow}>
-            <dt data-project-lines="">{project.contributionLabel}</dt>
-            <dd data-project-lines="">{project.contribution}</dd>
-          </div>
-          <div className={styles.detailRow}>
-            <dt data-project-lines="">{project.statusLabel}</dt>
-            <dd data-project-lines="">{project.status}</dd>
-          </div>
-        </dl>
+        {details}
+        <details className={styles.compactDetails}>
+          <summary>{locale === "es" ? "Aportación y estado" : "Contribution and status"}</summary>
+          {details}
+        </details>
 
         <p data-project-lines="">
           <Link className={styles.caseLink} href={`${projectsHref(locale)}/${project.id}`}>

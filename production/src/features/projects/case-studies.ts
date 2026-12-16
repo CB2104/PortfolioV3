@@ -2,9 +2,12 @@ import type { Locale } from "@/i18n";
 import type { ProjectSlug } from "./project-preview-copy";
 
 type CaseStudyCopy = Readonly<{
+  intent: string;
+  roleLabel: string;
   context: string;
   contribution: string;
-  decisions: readonly Readonly<{ title: string; description: string }>[];
+  scope: Readonly<{ built: readonly string[]; notBuilt: readonly string[] }>;
+  decisions: readonly Readonly<{ title: string; description: string; tradeoff?: string }>[];
   evidence: string;
   repositoryLabel: string;
   posterCaption: string;
@@ -18,8 +21,24 @@ const mojitoOriginal = "https://github.com/adrianhajdin/gsap_cocktails";
 export const caseStudies: Readonly<Partial<Record<string, Readonly<Record<Locale, CaseStudyCopy>>>>> = {
   soky: {
     en: {
+      intent: "Let customers see and choose dishes before they message the restaurant on WhatsApp.",
+      roleLabel: "Order-flow design · Frontend (built with Codex)",
       context: "I order from SOKY regularly. I’d see the dishes on Instagram, then message the restaurant on WhatsApp and get a long menu image with names and prices. A few combos had photos. For most dishes, I had a hard time picturing what I’d get.",
       contribution: "I proposed a web menu so customers could choose before messaging the restaurant. I designed the ordering flow, built most of the React and Next.js frontend with support from Codex, and presented the prototype to the SOKY team.",
+      scope: {
+        built: [
+          "Menu grouped by category",
+          "Dish panel over the catalog, with photo and what’s included",
+          "Cart with quantity controls, notes and an amount summary",
+          "Pickup or delivery choice",
+          "Copyable WhatsApp message draft",
+          "Admin prototype for editing drafts (test data)",
+        ],
+        notBuilt: [
+          "Sending the WhatsApp message — it stays closed in the demo flow",
+          "NestJS business API and PostgreSQL integration — outside the flow shown",
+        ],
+      },
       decisions: [
         { title: "Browse by category", description: "I grouped the menu so customers looking for rolls, starters, or combos could jump straight to that part of the catalog." },
         { title: "Open a dish without leaving the menu", description: "A name and price left me with questions about what I’d get. I put the photo and a description of what’s included in a panel over the catalog so customers could close it and keep browsing." },
@@ -33,8 +52,24 @@ export const caseStudies: Readonly<Partial<Record<string, Readonly<Record<Locale
       credits: "An independent project by César Bastidas for SOKY Sushi, developed with support from Codex. SOKY is the restaurant’s brand.",
     },
     es: {
+      intent: "Que los clientes vean y elijan platos antes de escribir al restaurante por WhatsApp.",
+      roleLabel: "Diseño del flujo de pedido · Frontend (con apoyo de Codex)",
       context: "Soy cliente habitual de SOKY. Veía sus platos en Instagram y, cuando quería pedir, les escribía por WhatsApp y recibía una imagen larga con nombres y precios. Algunos combos tenían fotos. Para la mayoría de los platos, me costaba imaginar qué iba a pedir.",
       contribution: "Propuse un menú web para que los clientes pudieran elegir antes de escribir al restaurante. Definí el recorrido de pedido, desarrollé la mayor parte del frontend con React y Next.js con apoyo de Codex y presenté el prototipo al equipo de SOKY.",
+      scope: {
+        built: [
+          "Menú agrupado por categorías",
+          "Panel de plato sobre el catálogo, con foto y composición",
+          "Carrito con cantidades, notas y resumen de importes",
+          "Elección entre retiro y entrega",
+          "Borrador del mensaje de WhatsApp que se puede copiar",
+          "Prototipo de administración para editar borradores (datos de prueba)",
+        ],
+        notBuilt: [
+          "Envío del mensaje por WhatsApp — permanece cerrado en la demo",
+          "Integración con una API de negocio en NestJS y PostgreSQL — fuera del recorrido mostrado",
+        ],
+      },
       decisions: [
         { title: "Explorar por categorías", description: "Agrupé el menú para que quien busca rolls, entradas o combos pueda ir directamente a esa parte del catálogo." },
         { title: "Abrir un plato sin salir del menú", description: "El nombre y el precio me dejaban dudas sobre qué iba a pedir. Puse una foto y la composición del plato en un panel sobre el catálogo, de modo que se pueda cerrar y seguir explorando." },
@@ -50,8 +85,22 @@ export const caseStudies: Readonly<Partial<Record<string, Readonly<Record<Locale
   },
   mojito: {
     en: {
+      intent: "Study what happens to a scroll-driven interface when its React code moves from Vite and JavaScript to Next.js App Router and TypeScript.",
+      roleLabel: "Migration · TypeScript · GSAP interactions",
       context: "Mojito is my adaptation of Velvet Pour, the cocktail landing page from JavaScript Mastery’s GSAP Cocktails tutorial. I used the existing design to study what happens to a scroll-driven interface when its React code moves from Vite and JavaScript to Next.js App Router and TypeScript.",
       contribution: "I moved the page to the App Router, converted the React components to TypeScript, and collected GSAP plugin setup in a shared module. In the browser-side components, I adapted the opening video, section links, and cocktail carousel.",
+      scope: {
+        built: [
+          "Page moved to the App Router",
+          "React components converted to TypeScript",
+          "GSAP plugin setup collected in one shared module",
+          "Opening video, section links and cocktail carousel adapted",
+        ],
+        notBuilt: [
+          "Original concept, design and assets — created by JavaScript Mastery",
+          "Real content — cocktail copy and contact details are sample data",
+        ],
+      },
       decisions: [
         { title: "Set different scroll ranges for the opening video", description: "I replaced the React media-query hook with GSAP matchMedia and configured separate ScrollTrigger ranges for narrow and wide screens. On narrow screens, the pinned video releases based on the position of the next content section." },
         { title: "Make room for the fixed navigation", description: "I kept anchor links and measured the navigation bar so each destination would land below it. When the system requests reduced motion, the link jumps straight to the section." },
@@ -65,8 +114,22 @@ export const caseStudies: Readonly<Partial<Record<string, Readonly<Record<Locale
       creditLink: { label: "View the original GSAP Cocktails project", href: mojitoOriginal },
     },
     es: {
+      intent: "Estudiar cómo se adapta una interfaz animada con el desplazamiento al pasar su código de React, Vite y JavaScript a Next.js App Router y TypeScript.",
+      roleLabel: "Migración · TypeScript · Interacciones con GSAP",
       context: "Mojito es mi adaptación de Velvet Pour, la página de cócteles del tutorial GSAP Cocktails de JavaScript Mastery. Partí del diseño existente para estudiar cómo adaptar una interfaz animada con el desplazamiento al pasar su código de React, Vite y JavaScript a Next.js App Router y TypeScript.",
       contribution: "Trasladé la página al App Router, convertí los componentes de React a TypeScript y reuní la configuración de los plugins de GSAP en un módulo compartido. En los componentes que se ejecutan en el navegador, adapté el vídeo de apertura, los enlaces entre secciones y el carrusel de cócteles.",
+      scope: {
+        built: [
+          "Página trasladada al App Router",
+          "Componentes de React convertidos a TypeScript",
+          "Configuración de plugins de GSAP en un módulo compartido",
+          "Vídeo de apertura, enlaces entre secciones y carrusel de cócteles adaptados",
+        ],
+        notBuilt: [
+          "Concepto, diseño y recursos originales — creados por JavaScript Mastery",
+          "Contenido real — los textos de cócteles y los datos de contacto son de ejemplo",
+        ],
+      },
       decisions: [
         { title: "Ajustar el desplazamiento del vídeo de apertura", description: "Reemplacé el hook de media queries de React por GSAP matchMedia y configuré tramos distintos de ScrollTrigger para pantallas estrechas y anchas. En pantallas estrechas, la posición de la siguiente sección determina cuándo se libera el vídeo fijado." },
         { title: "Dejar espacio para la navegación fija", description: "Conservé los enlaces de ancla y medí la altura de la barra para que el destino quede debajo de ella. Si el sistema indica una preferencia por movimiento reducido, el enlace salta directamente a la sección." },

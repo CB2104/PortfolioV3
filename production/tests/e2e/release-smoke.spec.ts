@@ -108,6 +108,69 @@ for (const { path, locale } of homeRoutes) {
   });
 }
 
+for (const { path, locale } of homeRoutes) {
+  test(`compact Home preserves the playgrounds and project links in ${locale}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const viewport of [{ width: 320, height: 568 }, { width: 667, height: 375 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      const available = await page.locator("header").first().evaluate(header => innerHeight - header.getBoundingClientRect().height);
+
+      const work = page.locator("#work");
+      for (const screen of await work.locator("[data-work-screen]").all()) {
+        expect(Math.abs((await screen.boundingBox())!.height - available)).toBeLessThanOrEqual(3);
+        const facts = screen.locator("details > summary");
+        await facts.click();
+        await expect(screen.locator("details dl")).toBeVisible();
+        await facts.press("Enter");
+        await expect(screen.locator("details dl")).toBeHidden();
+        await expect(screen.getByRole("link", { name: /case study|ver caso/i })).toBeVisible();
+      }
+
+      const topics = page.locator('#capabilities details[name="engineering-dossier"]');
+      for (const topic of await topics.all()) {
+        const summary = topic.locator(":scope > summary");
+        await summary.press("Enter");
+        const panel = topic.locator("[data-editorial-panel]");
+        expect((await panel.boundingBox())!.height).toBeLessThanOrEqual(available * 2 + 3);
+        const notes = panel.getByText(locale === "es" ? "Notas técnicas" : "Technical notes", { exact: true });
+        await notes.press("Enter");
+        await expect(panel.locator("figcaption dl")).toBeVisible();
+        await summary.press("Enter");
+      }
+
+      const contact = page.locator("#contact");
+      await expect(contact.locator('a[href^="mailto:"]')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+    }
+  });
+}
+
+test("FAQ animates both directions and handles an interrupted close", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#faq");
+  const item = page.locator("#faq details").last();
+  const summary = item.locator("summary");
+  const contact = item.getByRole("link", { name: "Go to contact" });
+
+  await summary.press("Enter");
+  await expect(item).toHaveAttribute("data-faq-animating", "open");
+  await expect(item).not.toHaveAttribute("data-faq-animating");
+  await expect(contact).toBeVisible();
+
+  await summary.press("Enter");
+  await expect(item).toHaveAttribute("data-faq-animating", "closed");
+  await summary.press("Enter");
+  await expect(item).not.toHaveAttribute("data-faq-animating");
+  await expect(contact).toBeVisible();
+
+  await summary.press("Space");
+  await expect(item).toHaveAttribute("data-faq-animating", "closed");
+  await expect(contact).toBeHidden();
+  await expect(summary).toBeFocused();
+});
+
 test("direct public cases, locale alternatives and closed provisional slugs", async ({ page, request }) => {
   const origin = process.env.PORTFOLIO_SMOKE_EXPECT_ORIGIN;
   const indexable = process.env.PORTFOLIO_SMOKE_EXPECT_INDEXABLE;

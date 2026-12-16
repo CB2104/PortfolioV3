@@ -37,7 +37,7 @@ function EvidenceLink({ evidence, locale }: { evidence: DossierCapabilityEvidenc
   );
 }
 
-function TechnicalFigure({ capability, locale }: { capability: CapabilityContent; locale: Locale }) {
+function TechnicalFigure({ capability, locale, notes }: { capability: CapabilityContent; locale: Locale; notes: ReactNode }) {
   const { figure, chapter } = capability;
   const figures = {
     "interface-anatomy": { Component: InterfaceAnatomy, copy: anatomyCopy },
@@ -55,8 +55,30 @@ function TechnicalFigure({ capability, locale }: { capability: CapabilityContent
         <p className={styles.evidenceStatus}>{entry.copy.prototype[locale]}</p>
       </div>
       <entry.Component locale={locale} />
-      <figcaption className={styles.pendingNote}>{entry.copy.caption[locale]}</figcaption>
+      <figcaption className={styles.pendingNote}>
+        <span className={styles.fullCaption}>{entry.copy.caption[locale]}</span>
+        <details className={styles.compactNotes}>
+          <summary>{locale === "es" ? "Notas técnicas" : "Technical notes"}</summary>
+          <p>{entry.copy.caption[locale]}</p>
+          {notes}
+        </details>
+      </figcaption>
     </figure>
+  );
+}
+
+function PracticeNotes({ capability, locale }: { capability: CapabilityContent; locale: Locale }) {
+  return (
+    <dl className={styles.practiceNotes}>
+      <div>
+        <dt>{dossierCopy.benefitLabel[locale]}</dt>
+        <dd>{capability.decision.benefit[locale]}</dd>
+      </div>
+      <div>
+        <dt>{dossierCopy.tradeOffLabel[locale]}</dt>
+        <dd>{capability.decision.tradeOff[locale]}</dd>
+      </div>
+    </dl>
   );
 }
 
@@ -92,17 +114,8 @@ export function CapabilitiesSection({ locale }: { locale: Locale }) {
                 <EvidenceLink evidence={capability.primaryEvidence} locale={locale} />
               </div>
               <div className={styles.practiceColumn}>
-                <TechnicalFigure capability={capability} locale={locale} />
-                <dl className={styles.practiceNotes}>
-                  <div>
-                    <dt>{dossierCopy.benefitLabel[locale]}</dt>
-                    <dd>{capability.decision.benefit[locale]}</dd>
-                  </div>
-                  <div>
-                    <dt>{dossierCopy.tradeOffLabel[locale]}</dt>
-                    <dd>{capability.decision.tradeOff[locale]}</dd>
-                  </div>
-                </dl>
+                <TechnicalFigure capability={capability} locale={locale} notes={<PracticeNotes capability={capability} locale={locale} />} />
+                <PracticeNotes capability={capability} locale={locale} />
               </div>
             </div>
           </details>

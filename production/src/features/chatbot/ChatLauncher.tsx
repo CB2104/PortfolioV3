@@ -1,50 +1,111 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import type { Locale } from "@/i18n";
 import { homeHref } from "@/i18n/links";
-import { MAX_CHAT_MESSAGE_LENGTH, type ChatQuestion, type ChatReply } from "./chat-contract";
+import {
+  MAX_CHAT_MESSAGE_LENGTH,
+  type ChatHistoryItem,
+  type ChatLink,
+  type ChatQuestion,
+  type ChatReply,
+} from "./chat-contract";
 import styles from "./ChatLauncher.module.css";
+
+type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  links?: ChatLink[];
+};
 
 const copy = {
   en: {
-    launch: "Ask about the portfolio",
-    title: "Portfolio assistant",
-    intro: "Ask about César’s background, SOKY, or Mojito.",
+    launch: "Ask AI about César",
+    title: "César’s AI Assistant",
+    subtitle: "Powered by Gemini · Projects, stack & hiring",
+    welcome:
+      "Hi! I’m César’s portfolio assistant. Ask me about his experience, technical stack, SOKY, or how to work together.",
     label: "Your question",
-    privacy: "Gemini processes your question. Leave out personal details.",
-    send: "Send question",
-    pending: "Looking for an answer…",
+    placeholder: "Ask something…",
+    privacy:
+      "Gemini processes your question. Avoid sharing sensitive personal data.",
+    send: "Send message",
+    pending: "Gemini is typing",
     close: "Close assistant",
-    error: "The assistant is unavailable. Try again or contact César directly.",
+    error:
+      "The assistant is temporarily unavailable. Try again or reach out directly.",
     contact: "Contact César",
+    starterPrompts: [
+      "Recruiter & interview summary",
+      "What can you build for a client?",
+      "Core tech stack",
+    ],
   },
   es: {
-    launch: "Preguntar sobre el portafolio",
-    title: "Asistente del portafolio",
-    intro: "Pregunta sobre la trayectoria de César, SOKY o Mojito.",
+    launch: "Preguntar a la IA",
+    title: "Asistente de César",
+    subtitle: "Con Gemini · Proyectos, stack y entrevistas",
+    welcome:
+      "¡Hola! Soy el asistente del portafolio de César. Pregúntame sobre su experiencia, stack técnico, SOKY o cómo colaborar.",
     label: "Tu pregunta",
-    privacy: "Gemini procesa tu pregunta. Evita incluir datos personales.",
-    send: "Enviar pregunta",
-    pending: "Buscando una respuesta…",
+    placeholder: "Escribe una pregunta…",
+    privacy:
+      "Gemini procesa tu consulta. Evita incluir datos personales sensibles.",
+    send: "Enviar mensaje",
+    pending: "Gemini está escribiendo",
     close: "Cerrar asistente",
-    error: "El asistente no está disponible. Inténtalo de nuevo o contacta a César directamente.",
+    error:
+      "El asistente no está disponible temporalmente. Intenta de nuevo o contáctalo directamente.",
     contact: "Contactar a César",
+    starterPrompts: [
+      "Resumen para entrevistas",
+      "¿Qué construyes para clientes?",
+      "Stack principal",
+    ],
   },
-};
+} as const;
 
-type Result = { status: "idle" | "pending" | "error" } | { status: "answer"; reply: ChatReply };
+type RequestState = "idle" | "pending" | "error";
 
 export function ChatLauncher({ locale }: { locale: Locale }) {
   const labels = copy[locale];
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef<AbortController | null>(null);
+
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState("");
-  const [result, setResult] = useState<Result>({ status: "idle" });
+  const [status, setStatus] = useState<RequestState>("idle");
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
+    {
+      id: "welcome",
+      role: "assistant",
+      content: labels.welcome,
+    },
+  ]);
+
+  useEffect(() => {
+    setMessages((prev) =>
+      prev.length === 1 && prev[0]?.id === "welcome"
+        ? [{ id: "welcome", role: "assistant", content: labels.welcome }]
+        : prev,
+    );
+  }, [labels.welcome]);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, status, open]);
 
   useEffect(() => () => requestRef.current?.abort(), []);
 
@@ -52,46 +113,89 @@ export function ChatLauncher({ locale }: { locale: Locale }) {
     requestRef.current?.abort();
     requestRef.current = null;
     setOpen(false);
-    setQuestion("");
-    setResult({ status: "idle" });
+    setStatus("idle");
     triggerRef.current?.focus({ preventScroll: true });
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const message = question.trim();
+  async function sendQuestion(rawText: string) {
+    const message = rawText.trim();
     if (!message || requestRef.current) return;
+
+    const userMessage: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: message,
+    };
+
+    const historyForApi: ChatHistoryItem[] = messages
+      .filter((m) => m.id !== "welcome")
+      .slice(-8)
+      .map(({ role, content }) => ({ role, content }));
 
     const request = new AbortController();
     requestRef.current = request;
-    setResult({ status: "pending" });
+
+    setMessages((prev) => [...prev, userMessage]);
+    setQuestion("");
+    setStatus("pending");
 
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.any([request.signal, AbortSignal.timeout(12_000)]),
-        body: JSON.stringify({ locale, pathname: window.location.pathname, message } satisfies ChatQuestion),
+        signal: AbortSignal.any([request.signal, AbortSignal.timeout(15_000)]),
+        body: JSON.stringify({
+          locale,
+          pathname: window.location.pathname,
+          message,
+          history: historyForApi,
+        } satisfies ChatQuestion),
       });
-      if (!response.ok) throw new Error("Assistant unavailable");
 
-      const reply: ChatReply = await response.json();
+      const data = (await response.json().catch(() => null)) as
+        | (Partial<ChatReply> & { reply?: string })
+        | null;
+
+      const textAnswer = data?.answer ?? data?.reply;
+
+      if (!response.ok || !textAnswer) {
+        throw new Error("Assistant unavailable");
+      }
+
       if (!request.signal.aborted) {
-        setResult({ status: "answer", reply });
-        setQuestion("");
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content: textAnswer,
+            links: data?.links,
+          },
+        ]);
+        setStatus("idle");
       }
     } catch {
-      if (!request.signal.aborted) setResult({ status: "error" });
+      if (!request.signal.aborted) {
+        setStatus("error");
+      }
     } finally {
-      if (requestRef.current === request) requestRef.current = null;
+      if (requestRef.current === request) {
+        requestRef.current = null;
+      }
     }
   }
 
-  const links = result.status === "answer"
-    ? result.reply.links
-    : result.status === "error"
-      ? [{ label: labels.contact, href: `${homeHref(locale)}#contact` }]
-      : [];
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void sendQuestion(question);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      void sendQuestion(question);
+    }
+  }
 
   return (
     <>
@@ -107,12 +211,22 @@ export function ChatLauncher({ locale }: { locale: Locale }) {
           setOpen(true);
         }}
       >
-        {labels.launch}
+        <span className={styles.statusDot} aria-hidden="true" />
+        <span>{labels.launch}</span>
       </button>
 
-      <dialog id={id} ref={dialogRef} className={styles.dialog} aria-labelledby={`${id}-title`} onClose={handleClose}>
+      <dialog
+        id={id}
+        ref={dialogRef}
+        className={styles.dialog}
+        aria-labelledby={`${id}-title`}
+        onClose={handleClose}
+      >
         <div className={styles.header}>
-          <h2 id={`${id}-title`}>{labels.title}</h2>
+          <div className={styles.headerMeta}>
+            <h2 id={`${id}-title`}>{labels.title}</h2>
+            <span className={styles.headerSubtitle}>{labels.subtitle}</span>
+          </div>
           <button
             type="button"
             className={styles.close}
@@ -123,43 +237,119 @@ export function ChatLauncher({ locale }: { locale: Locale }) {
           </button>
         </div>
 
-        <div className={styles.body}>
-          <p className={styles.intro}>{labels.intro}</p>
+        <div className={styles.messagesArea} role="log" aria-live="polite">
+          {messages.map((m) => (
+            <div
+              key={m.id}
+              className={`${styles.messageRow} ${
+                m.role === "user" ? styles.userRow : styles.assistantRow
+              }`}
+            >
+              <div
+                className={`${styles.bubble} ${
+                  m.role === "user" ? styles.userBubble : styles.assistantBubble
+                }`}
+              >
+                {m.content}
+              </div>
 
-          <div className={styles.reply} role="status">
-            {result.status === "pending" && labels.pending}
-            {result.status === "error" && labels.error}
-            {result.status === "answer" && result.reply.answer}
-          </div>
+              {m.links && m.links.length > 0 && (
+                <ul className={styles.links}>
+                  {m.links.map(({ label, href }) => (
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        prefetch={false}
+                        onClick={() => dialogRef.current?.close()}
+                      >
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
 
-          {links.length > 0 && (
-            <ul className={styles.links}>
-              {links.map(({ label, href }) => (
-                <li key={href}>
-                  <Link href={href} prefetch={false} onClick={() => dialogRef.current?.close()}>{label}</Link>
-                </li>
-              ))}
-            </ul>
+          {status === "pending" && (
+            <div className={`${styles.messageRow} ${styles.assistantRow}`}>
+              <div className={styles.typingBubble} aria-label={labels.pending}>
+                <span className={styles.typingDot} />
+                <span className={styles.typingDot} />
+                <span className={styles.typingDot} />
+              </div>
+            </div>
           )}
 
-          <form className={styles.form} onSubmit={handleSubmit}>
-            <label htmlFor={`${id}-question`}>{labels.label}</label>
+          {status === "error" && (
+            <div className={`${styles.messageRow} ${styles.assistantRow}`}>
+              <div
+                className={`${styles.bubble} ${styles.errorBubble}`}
+                role="alert"
+              >
+                {labels.error}
+              </div>
+              <ul className={styles.links}>
+                <li>
+                  <Link
+                    href={`${homeHref(locale)}#contact`}
+                    prefetch={false}
+                    onClick={() => dialogRef.current?.close()}
+                  >
+                    {labels.contact}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          )}
+
+          <div ref={bottomRef} />
+        </div>
+
+        {messages.length <= 2 && status !== "pending" && (
+          <div className={styles.chipsWrap}>
+            {labels.starterPrompts.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                className={styles.chip}
+                onClick={() => void sendQuestion(prompt)}
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <form className={styles.composer} onSubmit={handleSubmit}>
+          <div className={styles.inputRow}>
             <textarea
               id={`${id}-question`}
+              className={styles.textarea}
+              aria-label={labels.label}
               aria-describedby={`${id}-privacy`}
-              rows={2}
+              rows={1}
+              placeholder={labels.placeholder}
               maxLength={MAX_CHAT_MESSAGE_LENGTH}
               value={question}
               onChange={(event) => setQuestion(event.currentTarget.value)}
-              disabled={result.status === "pending"}
+              onKeyDown={handleKeyDown}
+              disabled={status === "pending"}
               required
             />
-            <p className={styles.privacy} id={`${id}-privacy`}>{labels.privacy}</p>
-            <button className={styles.send} type="submit" disabled={!question.trim() || result.status === "pending"}>
-              {labels.send}
+            <button
+              className={styles.send}
+              type="submit"
+              aria-label={labels.send}
+              disabled={!question.trim() || status === "pending"}
+            >
+              ↑
             </button>
-          </form>
-        </div>
+          </div>
+          <p className={styles.privacy} id={`${id}-privacy`}>
+            {labels.privacy}
+          </p>
+        </form>
       </dialog>
     </>
   );

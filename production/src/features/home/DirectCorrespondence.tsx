@@ -54,7 +54,7 @@ export function DirectCorrespondence({ locale }: { locale: Locale }) {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" focusable="false">
             {status === "copied" ? <path d="m5 12 4 4L19 6" /> : <><rect x="8" y="8" width="12" height="12" rx="0" /><path d="M16 5V4H4v12h1" /></>}
           </svg>
-          {text.copy}
+          <span className={styles.copyLabel}>{text.copy}</span>
         </button>
       </div>
       <p className={styles.copyStatus} role="status">

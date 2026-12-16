@@ -14,8 +14,9 @@ test.describe("Selected Work on touch", () => {
     const work = page.locator("#work");
     const soky = work.getByRole("article", { name: "SOKY" });
     await expect(work.getByRole("article")).toHaveCount(2);
-    await expect(soky.getByText("Aportación", { exact: true })).toBeVisible();
-    await expect(soky.getByText("Estado del proyecto", { exact: true })).toBeVisible();
+    const facts = soky.locator("dl:visible");
+    await expect(facts.getByText("Aportación", { exact: true })).toBeVisible();
+    await expect(facts.getByText("Estado del proyecto", { exact: true })).toBeVisible();
 
     const play = soky.getByRole("button", { name: "Reproducir vista previa de SOKY" });
     const video = soky.locator("video");
