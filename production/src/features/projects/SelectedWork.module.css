@@ -1,7 +1,14 @@
 .section {
-  scroll-margin-top: 5rem;
   border-block-start: 1px solid #111111;
 }
+
+.screen {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-block-size: var(--home-chapter-height);
+}
+
+.screen:first-child { grid-template-rows: auto 1fr; }
 
 .header {
   display: flex;
@@ -38,3 +45,15 @@
   text-underline-offset: 0.3em;
 }
 .archiveLink:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+@media (max-width: 600px) {
+  .header {
+    gap: 0.4rem;
+    padding-block: 0.6rem;
+  }
+}
+
+@media (max-width: 420px) and (max-height: 740px), (orientation: landscape) and (max-height: 500px) {
+  .header { min-height: 44px; gap: 0.35rem 0.65rem; padding: 0.35rem 0.75rem; }
+  .title { font-size: clamp(1.2rem, 4.8vw, 1.6rem); }
+}

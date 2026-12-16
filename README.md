@@ -35,7 +35,7 @@ The goal is to help a recruiter, engineering team or potential client understand
 
 This repository is also a case study in building the portfolio itself: taking visual references through Blender studies, defining particle data, integrating the results into a responsive React interface and protecting that behavior with regression tests.
 
-> **Development preview.** The application runs locally and builds successfully. Public deployment, final content and visual acceptance are still pending. The folder name `production` identifies the Next.js application; it does not mean the site has launched.
+> **Development preview.** The application runs locally and builds successfully. A release candidate adds bilingual case studies and the project archive. The production domain is pending. The folder name `production` identifies the Next.js application; it does not mean the site has launched.
 
 ## Visual exploration
 
@@ -69,12 +69,12 @@ Blender is an authoring tool. The web application consumes exported JSON and pos
 | --- | --- | --- |
 | Hero | Three.js particle scenes, pointer interaction, automatic transitions and playback controls | Framing, interaction tuning and final visual QA |
 | Navigation | Desktop header and mobile navigation | Responsive polish and final interaction review |
-| Selected work | SOKY and Mojito previews, posters and video media | Complete project case studies |
+| Selected work | SOKY and Mojito previews, posters and video media | Final media review |
 | Capabilities | Interactive figures illustrating interface behavior, architecture, connected systems, motion and quality gates | Scenography and editorial polish |
 | About | Professional introduction, interactive particle portrait and CV links | Composition and final copy |
-| Contact | Direct contact links and a form preview with browser validation | Message delivery integration |
+| Contact | Direct contact links and a server-backed EmailJS form | Production delivery verification |
 | Footer | Editorial footer with compact FAQ content | Part of the final cross-page review |
-| Project archive | Search, technology filters and sorting | Replacing sample records with verified project content |
+| Project archive | Search, technology filters, sorting and shareable state | Additional case studies |
 
 Capabilities figures are **illustrative demonstrations**. For example, a simulated connected-systems figure is not a deployed backend service, and a quality-gates illustration is not a live CI report.
 
@@ -122,7 +122,7 @@ Blender is used for visual asset preparation. Dependencies and exact versions ar
   </tr>
 </table>
 
-The full case-study pages are still in preparation. Their current previews distinguish implemented work from unverified outcomes; no commercial impact is claimed.
+The SOKY and Mojito case studies are available in English and Spanish. They document the work, technical decisions, supporting evidence, and project status.
 
 ## Repository map
 
@@ -151,7 +151,7 @@ The local workspace also contains a demo, Blender labs and internal documentatio
 
 ## Run locally
 
-Use a supported Node.js version for the dependencies and the pnpm version declared in `packageManager`. The baseline was checked with Node.js 24.22.2; `package.json` currently specifies pnpm 12.16.1.
+Use a supported Node.js version for the dependencies and the pnpm version declared in `packageManager`. The baseline was checked with Node.js 24.22.2; `package.json` currently specifies pnpm 12.26.0.
 
 ```bash
 git clone https://github.com/CB2104/PortfolioV3.git
@@ -169,7 +169,7 @@ Open [localhost:3000](http://localhost:3000). The development script binds to `0
 | `/projects` | English archive preview using sample content |
 | `/es/projects` | Spanish archive preview using sample content |
 
-Individual `/projects/[slug]` case-study pages are planned. The archive preview currently requests `noindex`; this is not access control.
+The public case studies are `/projects/soky` and `/projects/mojito`, with Spanish equivalents under `/es/projects`. Preview environments request `noindex`.
 
 ### Development commands
 
@@ -204,13 +204,13 @@ These are dated local results, not a CI status or a guarantee about future depen
 ### Before public launch
 
 - Finish the header, mobile navigation, Hero and capabilities polish.
-- Replace archive fixtures with verified records and complete the SOKY/Mojito case studies.
-- Connect contact delivery and review its failure states and privacy needs.
+- Verify the final archive links and case studies on the deployment.
+- Confirm live contact delivery and the hosting rate limit before enabling the form.
 - Finish metadata, canonical URLs, language alternates, social previews and crawler files for the chosen deployment URL.
 - Complete keyboard, reduced-motion, media-failure and responsive checks, plus performance measurement on real devices.
 - Deploy and review the live site before announcing it.
 
-Dark mode, sound effects and an AI assistant are future explorations. They are not part of the current launch baseline.
+Dark mode and sound effects remain future explorations.
 
 ## Authorship and credits
 

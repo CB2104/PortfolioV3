@@ -1,4 +1,4 @@
-import type { Locale } from "../../i18n/locales";
+import type { Locale } from "@/i18n";
 
 // Original, curated bilingual messages. The same index represents the same
 // editorial thought in either language. No network dependency.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import type { Locale } from "../../../i18n/locales";
+import type { Locale } from "@/i18n";
 import { useMotionPreference } from "../../../components/ui/MotionPreferenceProvider";
 import { contacts, durationMs, getMotionPhase, motionStudyCopy as copy, pointCount, returnStartMs, sampleMotionStudy } from "./motion-study";
 import styles from "./MotionStudy.module.css";
@@ -95,10 +95,14 @@ function Study({ locale, reducedMotion }: { locale: Locale; reducedMotion: boole
         <button type="button" disabled={!interactive} onClick={() => { setPlaying(false); setTime(0); setIntensity(100); }}>{copy.reset[locale]}</button>
       </div>
       <div className={styles.rangeGroup}>
-        <label htmlFor={`${id}-intensity`}>{copy.intensity[locale]} <span>{intensity}%</span></label>
-        <input id={`${id}-intensity`} type="range" min={0} max={100} step={5} value={intensity} disabled={!interactive} onChange={event => { setPlaying(false); setIntensity(event.currentTarget.valueAsNumber); }} />
-        <label htmlFor={`${id}-time`}>{copy.time[locale]} <span>{Math.round(time)} ms</span></label>
-        <input id={`${id}-time`} type="range" min={0} max={durationMs} step={1} value={Math.round(time)} disabled={!interactive} onChange={event => { setPlaying(false); setTime(event.currentTarget.valueAsNumber); }} />
+        <div className={styles.rangeField}>
+          <label htmlFor={`${id}-intensity`}>{copy.intensity[locale]} <span>{intensity}%</span></label>
+          <input id={`${id}-intensity`} type="range" min={0} max={100} step={5} value={intensity} disabled={!interactive} onChange={event => { setPlaying(false); setIntensity(event.currentTarget.valueAsNumber); }} />
+        </div>
+        <div className={styles.rangeField}>
+          <label htmlFor={`${id}-time`}>{copy.time[locale]} <span>{Math.round(time)} ms</span></label>
+          <input id={`${id}-time`} type="range" min={0} max={durationMs} step={1} value={Math.round(time)} disabled={!interactive} onChange={event => { setPlaying(false); setTime(event.currentTarget.valueAsNumber); }} />
+        </div>
         <div className={styles.timing}><span>0 ms</span><span>{returnStartMs} ms · {copy.recovery[locale]}</span><span>{durationMs} ms</span></div>
       </div>
       {reducedMotion && <p className={styles.note}>{copy.reduced[locale]}</p>}

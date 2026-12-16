@@ -1,0 +1,167 @@
+.navigation {
+  --open-duration: 420ms;
+  --close-duration: 280ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in: cubic-bezier(.4, 0, .8, .4);
+  --panel-bg: #101010;
+  --panel-ink: #f7f7f6;
+  --panel-rule: #444;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  color: #111;
+}
+.topLinks { display: flex; align-items: stretch; gap: clamp(.7rem, 1.5vw, 1.5rem); height: 100%; }
+.topLinks > span { display: flex; align-items: stretch; }
+.topLink, .indexButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 2.5rem;
+  white-space: nowrap;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+.indexButton, .closeButton { appearance: none; background: none; border: 0; cursor: pointer; }
+.indexButton { padding-inline-start: clamp(.6rem, 1vw, 1rem); border-inline-start: 1px solid #b9b9b9; }
+.indexGlyph { font-size: .85rem; line-height: 1; min-width: 1ch; }
+.navigation .topLink::after, .indexButton::after {
+  content: ""; position: absolute; inset: auto 0 .65rem; height: 2px;
+  background: currentColor; transform: scaleX(0); transform-origin: right;
+  transition: transform 180ms var(--ease-out);
+}
+.indexButton::after { inset-inline-start: clamp(.6rem, 1vw, 1rem); }
+.topLink[aria-current="page"]::after, .topLink:hover::after, .topLink:focus-visible::after,
+.indexButton[aria-expanded="true"]::after, .indexButton:hover::after, .indexButton:focus-visible::after {
+  transform: scaleX(1); transform-origin: left;
+}
+.navigation :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+/* The existing sticky Header is the containing block. The rail remains visible. */
+.panel {
+  position: absolute; inset: 100% 0 auto var(--rail-width);
+  z-index: 1;
+  color: var(--panel-ink); background: var(--panel-bg);
+  border-bottom: 1px solid var(--panel-rule);
+  visibility: hidden; pointer-events: none;
+  clip-path: inset(0 0 100% 0);
+  opacity: 0;
+  transition: clip-path 240ms var(--ease-in) 40ms, opacity 200ms ease 80ms, visibility 0s linear var(--close-duration);
+}
+.navigation[data-open="true"] .panel {
+  visibility: visible; pointer-events: auto; opacity: 1; clip-path: inset(0);
+  transition: clip-path 320ms var(--ease-out), opacity 180ms ease, visibility 0s;
+}
+.panelScroll {
+  max-height: calc(100vh - var(--navbar-block-size) - 1px);
+  max-height: calc(100dvh - var(--navbar-block-size) - 1px);
+  overflow-y: auto; overscroll-behavior-y: contain;
+  padding: clamp(1rem, 2.4vw, 2.25rem);
+}
+.panelHeading { display: flex; justify-content: space-between; align-items: center; min-height: 2rem; border-bottom: 1px solid var(--panel-rule); color: #b5b5b5; }
+.closeButton { color: var(--panel-ink); font: inherit; font-size: 1.3rem; width: 2rem; height: 2rem; }
+.mainGrid { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr); gap: clamp(1rem, 2.4vw, 2.25rem); padding-block: 1rem; }
+.destinations { display: flex; flex-direction: column; gap: .35rem; }
+.caption { color: #b5b5b5; margin-bottom: .65rem; font-size: .65rem; line-height: 1.4; }
+.destination {
+  display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+  position: relative; min-height: 4rem; padding: .75rem;
+  border: 1px solid #393939;
+  color: var(--panel-ink); background: #171717;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.destination[data-selected="true"], .destination:hover, .destination:focus-visible {
+  background: #ededeb; color: #111;
+}
+.destinationCopy { display: grid; gap: .25rem; min-width: 0; }
+.destinationMeta { font-size: .58rem; opacity: .8; overflow-wrap: anywhere; }
+.reveal { font: 500 clamp(1.2rem, 2.4vw, 2.5rem)/1.15 var(--font-geist-sans, Arial), sans-serif; letter-spacing: -.035em; text-transform: none; overflow-wrap: anywhere; }
+.destination > span:nth-child(2) { font-size: 1.2rem; }
+.destinationMarker { position: absolute; inset: .4rem .4rem auto auto; width: 3px; height: 3px; background: currentColor; opacity: 0; }
+.destination[data-selected="true"] .destinationMarker { opacity: 1; }
+.previewArea { border-inline-start: 1px solid var(--panel-rule); padding-inline-start: clamp(1rem, 2.4vw, 2.25rem); min-width: 0; }
+.preview {
+  display: block; min-height: 9.8rem; overflow: hidden;
+  background: #efefed; color: #111;
+  text-decoration: none;
+}
+.previewContent {
+  min-height: 9.8rem; display: grid; gap: .45rem;
+  align-content: center; padding: clamp(.85rem, 1.8vw, 1.5rem);
+}
+.navigation[data-open="true"] .previewContent { animation: preview-in 220ms var(--ease-out) both; }
+.previewMeta { color: #555; font-size: .58rem; border-bottom: 1px solid #b9b9b9; padding-bottom: .5rem; }
+.previewTitle { font: 600 clamp(1.7rem, 3.3vw, 3.6rem)/1 var(--font-geist-sans, Arial), sans-serif; letter-spacing: -.055em; text-transform: none; }
+.previewDescription { font: 400 .75rem/1.4 var(--font-geist-sans, Arial), sans-serif; text-transform: none; letter-spacing: 0; color: #444; }
+.previewFooter { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .4rem; font-size: .65rem; }
+.preview:hover .previewFooter > span:last-child, .preview:focus-visible .previewFooter > span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+.localGroups { display: grid; gap: .8rem; }
+.localGroup { border-top: 1px solid var(--panel-rule); padding-top: .75rem; }
+.chapterLinks { display: flex; flex-wrap: wrap; gap: .35rem clamp(.55rem, 1.5vw, 1.5rem); }
+.chapterLink { display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem; color: var(--panel-ink); text-decoration: none; font-size: .7rem; line-height: 1.3; }
+.chapterLink span:first-child { color: #aaa; }
+.chapterLink:hover, .chapterLink:focus-visible { text-decoration: underline; text-underline-offset: .3em; }
+/* Mask-based OVR-style reveal. It is reversible, does not change text layout,
+   and doesn't create a requestAnimationFrame loop or duplicate accessible text. */
+.panelHeading, .destinations .caption, .previewArea, .localGroup, .destinationCopy {
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: clip-path 155ms var(--ease-in), opacity 140ms ease, transform 155ms var(--ease-in);
+}
+.navigation[data-open="true"] :is(.panelHeading, .destinations .caption, .previewArea, .localGroup, .destinationCopy) {
+  clip-path: inset(0); opacity: 1; transform: none;
+  transition: clip-path 240ms var(--ease-out) var(--delay, 0ms), opacity 180ms ease var(--delay, 0ms), transform 240ms var(--ease-out) var(--delay, 0ms);
+}
+.panelHeading { --delay: 35ms; }
+.destinations .caption { --delay: 55ms; }
+.destinationCopy { --delay: 85ms; }
+.destinations > div:nth-of-type(2) .destinationCopy { --delay: 125ms; }
+.previewArea { --delay: 115ms; }
+.localGroup { --delay: 170ms; }
+.navigation[data-open="false"] .destinationCopy { transition-delay: 30ms; }
+.navigation[data-open="false"] .destinations > div:nth-of-type(2) .destinationCopy { transition-delay: 0ms; }
+.navigation[data-open="false"] .panelHeading { transition-delay: 55ms; }
+/* A keyboard user must never focus a link that is still visually masked. */
+.navigation[data-open="true"] .panel:focus-within,
+.navigation[data-open="true"] .panel:focus-within :is(.panelHeading, .destinations .caption, .previewArea, .localGroup, .destinationCopy) {
+  clip-path: inset(0); opacity: 1; transform: none; transition: none;
+}
+.panel:focus-within .previewContent { animation: none !important; }
+@keyframes preview-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.navigation[data-reduced="true"] *, .navigation[data-reduced="true"] *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .navigation[data-motion="system"] *, .navigation[data-motion="system"] *::after { animation: none !important; transition: none !important; }
+}
+@media (forced-colors: active) {
+  .destination[data-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+@media (max-width: 800px), (max-height: 500px) { .navigation { display: none; } }
+
+/* Real destination media, when available. Layout remains stable on load/error. */
+.destinationMedia {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  max-height: min(38vh, 320px);
+  overflow: hidden;
+  background: #d9d9d7;
+  border: 1px solid #b9b9b9;
+}
+.destinationMedia[data-poster-failed="true"]:not([data-playing="true"]) { display: none; }
+.destinationPoster, .destinationVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #efefed;
+}
+.destinationVideo { opacity: 0; transition: opacity 220ms var(--ease-out); pointer-events: none; }
+.destinationMedia[data-playing="true"] .destinationVideo { opacity: 1; }

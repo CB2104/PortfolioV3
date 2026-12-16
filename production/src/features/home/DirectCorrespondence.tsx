@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Locale } from "../../i18n/locales";
+import type { Locale } from "@/i18n";
+import { BrandIcon } from "../../components/ui/BrandIcon";
 import { useMotionPreference } from "../../components/ui/MotionPreferenceProvider";
 import { contactChannels, contactCopy } from "./contact-copy";
 import styles from "./ContactSection.module.css";
@@ -53,16 +54,18 @@ export function DirectCorrespondence({ locale }: { locale: Locale }) {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" focusable="false">
             {status === "copied" ? <path d="m5 12 4 4L19 6" /> : <><rect x="8" y="8" width="12" height="12" rx="0" /><path d="M16 5V4H4v12h1" /></>}
           </svg>
-          {text.copy}
+          <span className={styles.copyLabel}>{text.copy}</span>
         </button>
       </div>
       <p className={styles.copyStatus} role="status">
         {status === "copied" ? text.copied : status === "error" ? text.copyError : ""}
       </p>
       <ul className={styles.socialLinks}>
-        {contactChannels.links.map(({ label, href }) => (
-          <li key={href}>
-            <a href={href}>{label}<span className={styles.arrow} aria-hidden="true">↗</span></a>
+        {contactChannels.links.map(({ brand, label, href }) => (
+          <li key={brand}>
+            <a href={href} aria-label={label} title={label}>
+              <BrandIcon name={brand} />
+            </a>
           </li>
         ))}
       </ul>

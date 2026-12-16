@@ -6,10 +6,23 @@
   font-family: var(--font-geist-sans), Arial, sans-serif;
   --navbar-block-size: 3.6rem;
   --draft-notice-block-size: 1.6rem;
+  --home-chapter-height: calc(100dvh - var(--navbar-block-size));
 }
 
 .main :global([id]) {
   scroll-margin-top: calc(var(--navbar-block-size) + 1rem);
+}
+
+.main > section:global(:not(#hero)) {
+  min-block-size: var(--home-chapter-height);
+}
+
+.main > section[id] {
+  scroll-margin-top: var(--navbar-block-size);
+}
+
+.main > :global(#hero) {
+  scroll-margin-top: calc(var(--navbar-block-size) + var(--draft-notice-block-size));
 }
 
 .main,

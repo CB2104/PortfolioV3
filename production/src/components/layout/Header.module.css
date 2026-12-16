@@ -52,16 +52,14 @@
   white-space: nowrap;
 }
 
-.navigation {
-  display: flex;
-  align-items: center;
-  gap: clamp(0.6rem, 1.6vw, 1.6rem);
-}
-
-.navigation a,
 .language {
   color: inherit;
   text-decoration: none;
+}
+
+@media (min-width: 801px) and (max-width: 1100px) and (min-height: 501px) {
+  .topbar { gap: 0.55rem; padding-inline: 0.8rem; }
+  .header .desktopMotionSetting { padding-left: 0.45rem; }
 }
 
 .mark,
@@ -134,35 +132,6 @@
   text-underline-offset: 0.35em;
 }
 
-.navigation a {
-  position: relative;
-  font-weight: 700;
-}
-
-.navigation a::after {
-  position: absolute;
-  right: 0;
-  bottom: -0.45rem;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: currentColor;
-  content: "";
-  transition: width 0.4s ease;
-}
-
-.navigation a:hover::after,
-.navigation a:focus-visible::after {
-  width: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .navigation a::after {
-    transition: none;
-  }
-}
-
-.navigation a:focus-visible,
 .language:focus-visible,
 .mark:focus-visible,
 .mobileMark:focus-visible {
@@ -192,14 +161,11 @@
   font-weight: 600;
 }
 
-.mobileMotionSetting {
-  margin-top: auto;
-  padding-top: 1.5rem;
-}
-
-.menuButton,
-.closeButton {
+.menuButton {
   align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem;
+  min-height: 2.75rem;
   border: 1px solid #b9b9b9;
   background: transparent;
   color: inherit;
@@ -209,75 +175,7 @@
   text-transform: inherit;
 }
 
-.menuButton {
-  gap: 0.55rem;
-  padding: 0.65rem;
-}
-
-.menuIcon {
-  font-family: Arial, sans-serif;
-  font-size: 1rem;
-  line-height: 1;
-}
-
-.mobileDialog {
-  position: fixed;
-  inset: 0 0 0 auto;
-  width: min(22rem, calc(100vw - 1rem));
-  max-width: none;
-  height: 100vh;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: #f7f7f6;
-  color: #111;
-}
-
-.mobileDialog::backdrop {
-  background: rgb(0 0 0 / 45%);
-}
-
-.mobilePanel {
-  display: flex;
-  min-height: 100%;
-  flex-direction: column;
-  padding: 1.25rem;
-}
-
-.dialogHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #b9b9b9;
-}
-
-.closeButton {
-  display: grid;
-  width: 2.5rem;
-  aspect-ratio: 1;
-  place-items: center;
-  font-family: Arial, sans-serif;
-  font-size: 1.5rem;
-}
-
-.mobileNavigation {
-  display: flex;
-  flex-direction: column;
-}
-
-.mobileNavigation a {
-  padding: 1.1rem 0;
-  border-bottom: 1px solid #b9b9b9;
-  color: inherit;
-  text-decoration: none;
-}
-
-.menuButton:focus-visible,
-.closeButton:focus-visible,
-.mobileNavigation a:focus-visible {
+.menuButton:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
@@ -356,10 +254,6 @@
     display: none;
   }
 
-  .navigation {
-    display: none;
-  }
-
   .header .desktopMotionSetting {
     display: none;
   }
@@ -376,5 +270,118 @@
   }
 }
 
-.navigation a[aria-current="page"]::after { width: 100%; }
-.mobileNavigation a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; }
+
+/* Interactive rail stops before the footer; the decorative rail retracts. */
+.scrollRail { display: none; }
+@media (min-width: 801px) and (min-height: 501px) and (any-pointer: fine) and (forced-colors: none) {
+  .chapterRail:has(.scrollRail[data-ready]) { overflow: visible; }
+  .scrollRail {
+    position: absolute;
+    display: block;
+    visibility: hidden;
+    top: calc(var(--chapter-label-chars) * (1ch + 0.1em) + 2ch + 0.8rem);
+    bottom: 0;
+    width: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    --scroll-progress: 0;
+  }
+  .scrollRail[data-ready] {
+    visibility: visible;
+    pointer-events: auto;
+    background: #f7f7f6;
+  }
+  .chapterRail:has(.scrollRail[data-ready]) .chapterRule { visibility: hidden; }
+  .scrollRailVisual {
+    position: absolute;
+    inset: 8px 0;
+    pointer-events: none;
+  }
+  .scrollRailLine, .scrollRailProgress {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 0.5px);
+    width: 1px;
+    background: #777;
+  }
+  .scrollRailProgress {
+    width: 2px;
+    left: calc(50% - 1px);
+    background: #111;
+    transform-origin: top;
+    transform: scaleY(var(--scroll-progress));
+  }
+  .scrollRailMarker {
+    position: absolute;
+    width: 8px;
+    height: 1px;
+    left: 50%;
+    top: calc(var(--chapter-offset, 0) * 100%);
+    transform: translate(-50%, -50%);
+    background: #777;
+  }
+  .scrollRailMarker[data-active] { width: 12px; background: #111; }
+  .scrollRailInput {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    appearance: none;
+    writing-mode: vertical-lr;
+    direction: ltr;
+    background: transparent;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  .scrollRailInput::-webkit-slider-runnable-track { width: 32px; height: 100%; background: transparent; }
+  .scrollRailInput::-moz-range-track { width: 32px; height: 100%; background: transparent; border: 0; }
+  .scrollRailInput::-webkit-slider-thumb {
+    appearance: none; width: 6px; height: 16px; margin: 0 0 0 13px;
+    background: #111; border: 0; border-radius: 0;
+    box-shadow: 0 0 0 1px #f7f7f6;
+    transition: width 140ms ease, margin-left 140ms ease;
+  }
+  .scrollRailInput::-moz-range-thumb {
+    width: 6px; height: 16px; background: #111; border: 0; border-radius: 0;
+    box-shadow: 0 0 0 1px #f7f7f6; transition: width 140ms ease;
+  }
+  .scrollRailInput:is(:hover, :focus-visible)::-webkit-slider-thumb,
+  .scrollRail[data-dragging] .scrollRailInput::-webkit-slider-thumb { width: 10px; margin-left: 11px; }
+  .scrollRailInput:is(:hover, :focus-visible)::-moz-range-thumb,
+  .scrollRail[data-dragging] .scrollRailInput::-moz-range-thumb { width: 10px; }
+  .scrollRailInput:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+  .scrollRailValue {
+    position: absolute;
+    left: calc(100% + 3px);
+    top: calc(8px + (100% - 16px) * var(--scroll-progress));
+    transform: translateY(-50%);
+    background: #111;
+    color: #f7f7f6;
+    padding: 4px 6px;
+    font-size: 0.65rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .scrollRail[data-dragging] .scrollRailValue { opacity: 1; }
+  .scrollRailPulse {
+    position: absolute; left: 50%; top: calc(var(--scroll-progress) * 100%);
+    width: 14px; height: 22px; border: 1px solid #111; opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+  .scrollRail[data-discovery][data-reduced-motion="false"] .scrollRailPulse { animation: scrollRailDiscovery 650ms ease-out 1; }
+  .scrollRail[data-reduced-motion="true"] .scrollRailInput::-webkit-slider-thumb { transition: none; }
+  .scrollRail[data-reduced-motion="true"] .scrollRailInput::-moz-range-thumb { transition: none; }
+}
+@keyframes scrollRailDiscovery {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.8); }
+  25% { opacity: .55; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); }
+}

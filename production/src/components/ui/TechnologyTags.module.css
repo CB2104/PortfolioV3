@@ -1,0 +1,31 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #b9b9b9;
+  font: 600 0.72rem/1.4 var(--font-geist-mono, monospace), monospace;
+  overflow-wrap: anywhere;
+}
+
+.tag :is(img, svg) { flex: none; }
+.tag[data-highlighted] { border-color: #111; background: #111; color: #f7f7f6; }
+
+.tag[data-highlighted] :is([data-brand="nextjs"], [data-brand="threejs"], [data-brand="socket-io"], [data-brand="motion"]) {
+  filter: invert(1);
+}
+
+.tag:not([data-highlighted]) [data-brand="tanstack-query"] {
+  filter: brightness(0.42);
+}

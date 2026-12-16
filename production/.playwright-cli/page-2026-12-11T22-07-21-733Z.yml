@@ -1,0 +1,468 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e4]:
+    - banner [ref=e5]:
+      - generic [ref=e6]:
+        - link "Ir al inicio" [ref=e8] [cursor=pointer]:
+          - /url: /
+          - img "SOKY" [ref=e10]
+        - navigation "Navegación principal" [ref=e24]:
+          - list [ref=e25]:
+            - listitem [aria-hidden] [ref=e26]
+            - listitem [ref=e27]:
+              - link "Inicio" [ref=e28] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=e29]:
+              - link "Menú" [ref=e30] [cursor=pointer]:
+                - /url: /menu
+            - listitem [ref=e31]:
+              - link "FAQ" [ref=e32] [cursor=pointer]:
+                - /url: /faq
+        - button "Abrir carrito con 0 productos" [ref=e35] [cursor=pointer]:
+          - generic [ref=e36]: PIDE YA!
+    - main [ref=e45]:
+      - region "Promociones principales" [ref=e46]:
+        - generic [ref=e47]:
+          - generic [ref=e48]:
+            - region "TU ANTOJO SOKY EMPIEZA AQUÍ" [ref=e50]:
+              - generic [ref=e56]:
+                - heading "TU ANTOJO SOKY EMPIEZA AQUÍ" [level=1] [ref=e57]
+                - paragraph [ref=e65]
+            - region [ref=e72]:
+              - generic [ref=e74]:
+                - heading [level=2] [ref=e75]:
+                  - generic [ref=e76]: Un box
+                  - generic [ref=e77]: para
+                  - generic [ref=e78]: cada plan
+                - paragraph [ref=e79]: Elige entre Kiyomi, Kyoto o Kurama y comparte sin complicar la elección.
+                - link [ref=e81] [cursor=pointer]:
+                  - /url: /menu?category=boxes
+                  - generic [ref=e82]: Ver boxes
+              - generic:
+                - generic:
+                  - generic: 72 Piezas Tempura 24€
+                  - generic:
+                    - generic:
+                      - generic [aria-hidden]:
+                        - generic:
+                          - paragraph:
+                            - generic:
+                              - generic:
+                                - text: "72"
+                                - generic: Piezas
+                                - generic: Tempura
+                          - paragraph:
+                            - generic:
+                              - generic: "24"
+                              - generic: €
+            - generic [ref=e88]:
+              - generic [ref=e90]:
+                - paragraph [ref=e91]: EL MÁS PEDIDO
+                - heading [level=2] [ref=e94]:
+                  - generic [ref=e95]: "34"
+                  - generic [ref=e96]: PIEZAS
+                - paragraph [ref=e97]: 10 FRIOS + 24 TEMPURA
+                - generic [ref=e98]:
+                  - paragraph [ref=e99]: Box Osaka
+                  - generic [ref=e100]: Incluye toppings
+                - paragraph [ref=e101]: Todo el sabor SOKY, listo para compartir con bebida de 1 L incluida.
+              - generic [ref=e102]:
+                - link [ref=e103] [cursor=pointer]:
+                  - /url: /menu/box-osaka
+                  - generic [ref=e104]: Pedir Box Osaka
+                - link [ref=e108] [cursor=pointer]:
+                  - /url: /menu
+                  - generic [ref=e109]: Ver menú
+            - region [ref=e114]:
+              - generic [ref=e115]:
+                - generic [ref=e117]:
+                  - paragraph [ref=e118]: DELIVERY + PICKUP
+                  - heading [level=1] [ref=e120]:
+                    - generic [ref=e121]:
+                      - generic [aria-hidden] [ref=e122]: "NO"
+                      - generic [aria-hidden] [ref=e123]: TE
+                      - generic [aria-hidden] [ref=e124]: QUEDES
+                    - generic [ref=e125]:
+                      - generic [aria-hidden] [ref=e126]: CON
+                      - generic [aria-hidden] [ref=e127]: LAS
+                    - generic [aria-hidden] [ref=e129]: GANAS
+                  - paragraph [ref=e130]: Pide delivery o ven a vistarnos.
+                  - group [ref=e131]:
+                    - link [ref=e132] [cursor=pointer]:
+                      - /url: https://wa.me/584127785027?text=Hola+SOKY%2C+quiero+hacer+un+pedido.
+                      - generic [ref=e133]: Pedir por WhatsApp
+                    - link [ref=e138] [cursor=pointer]:
+                      - /url: /#ubicacion
+                      - generic [ref=e139]: Ver ubicación
+                - generic: Sushi que te acompaña
+          - navigation "Slides del hero" [ref=e146]:
+            - button "Slide 1 de 4 activo" [ref=e147] [cursor=pointer]
+            - button "Ver slide 2 de 4" [ref=e151] [cursor=pointer]
+            - button "Ver slide 3 de 4" [ref=e153] [cursor=pointer]
+            - button "Ver slide 4 de 4" [ref=e155] [cursor=pointer]
+      - generic [ref=e157]:
+        - generic [ref=e161]:
+          - generic:
+            - 'list "Cinta azul: categorías frías y frescas"':
+              - listitem:
+                - heading "FRÍOS" [level=3]
+                - 'group "FRÍOS: selección de platos"':
+                  - generic:
+                    - img "Sushi frío de SOKY"
+                  - generic:
+                    - img "Selección surtida de rolls fríos de SOKY"
+                  - generic:
+                    - img "Bandeja de rolls fríos con aguacate y topping de SOKY"
+                - link "Explorar fríos en el menú" [ref=e162] [cursor=pointer]:
+                  - /url: /menu?category=rolls
+                  - generic [ref=e163]: Explorar
+                - generic [aria-hidden]: →
+              - listitem:
+                - heading "ENSALADAS" [level=3]
+                - 'group "ENSALADAS: selección de platos"':
+                  - generic:
+                    - img "Ensalada wakame con edamame y sésamo"
+                  - generic:
+                    - img "Ensalada de kanikama, aguacate, pepino y wakame"
+                - link "Explorar ensaladas en el menú":
+                  - /url: /menu?category=ensaladas
+                  - generic: Explorar
+                - generic [aria-hidden]: →
+              - listitem [aria-hidden]:
+                - heading [level=3]: FRÍOS
+                - group
+                - link [aria-hidden] [ref=e165] [cursor=pointer]:
+                  - /url: /menu?category=rolls
+                  - generic [ref=e166]: Explorar
+                - generic [aria-hidden]: →
+              - listitem [aria-hidden]:
+                - heading [level=3]: ENSALADAS
+                - group
+                - link [aria-hidden] [ref=e168] [cursor=pointer]:
+                  - /url: /menu?category=ensaladas
+                  - generic [ref=e169]: Explorar
+                - generic [aria-hidden]: →
+              - listitem [aria-hidden]:
+                - heading [level=3]: FRÍOS
+                - group
+                - link [aria-hidden] [ref=e171] [cursor=pointer]:
+                  - /url: /menu?category=rolls
+                  - generic [ref=e172]: Explorar
+                - generic [aria-hidden]: →
+              - listitem [aria-hidden]:
+                - heading [level=3]: ENSALADAS
+                - group
+                - link [aria-hidden] [ref=e174] [cursor=pointer]:
+                  - /url: /menu?category=ensaladas
+                  - generic [ref=e175]: Explorar
+                - generic [aria-hidden]: →
+            - 'list "Cinta naranja: categorías crujientes y para compartir"':
+              - listitem:
+                - heading "TEMPURAS" [level=3]
+                - 'group "TEMPURAS: selección de platos"':
+                  - generic:
+                    - img "Tempuras de SOKY"
+                  - generic:
+                    - img "Rolls crujientes con topping de SOKY"
+                  - generic:
+                    - img "Camarones crujientes de SOKY"
+                - link "Explorar tempuras en el menú" [ref=e177] [cursor=pointer]:
+                  - /url: /menu?category=rolls
+                  - generic [ref=e178]: Explorar
+                - generic [aria-hidden]: →
+              - listitem:
+                - heading "ENTRADAS" [level=3]
+                - 'group "ENTRADAS: selección de platos"':
+                  - generic:
+                    - img "Selección mixta de SOKY"
+                  - generic:
+                    - img "Entrada de camarones de SOKY"
+                - link "Explorar entradas en el menú" [ref=e180] [cursor=pointer]:
+                  - /url: /menu?category=entradas
+                  - generic [ref=e181]: Explorar
+                - generic [aria-hidden]: →
+              - listitem [aria-hidden]:
+                - heading [level=3]: TEMPURAS
+                - group
+                - link [aria-hidden] [ref=e183] [cursor=pointer]:
+                  - /url: /menu?category=rolls
+                  - generic [ref=e184]: Explorar
+                - generic [aria-hidden]: →
+              - listitem [aria-hidden]:
+                - heading [level=3]: ENTRADAS
+                - group
+                - link [aria-hidden] [ref=e186] [cursor=pointer]:
+                  - /url: /menu?category=entradas
+                  - generic [ref=e187]: Explorar
+                - generic [aria-hidden]: →
+              - listitem [aria-hidden]:
+                - heading [level=3]: TEMPURAS
+                - group
+                - link [aria-hidden] [ref=e189] [cursor=pointer]:
+                  - /url: /menu?category=rolls
+                  - generic [ref=e190]: Explorar
+                - generic [aria-hidden]: →
+              - listitem [aria-hidden]:
+                - heading [level=3]: ENTRADAS
+                - group
+                - link [aria-hidden] [ref=e192] [cursor=pointer]:
+                  - /url: /menu?category=entradas
+                  - generic [ref=e193]: Explorar
+                - generic [aria-hidden]: →
+            - generic [ref=e195]:
+              - paragraph [ref=e196]: DOS FORMAS DE ANTOJARSE
+              - heading "Crujiente o fresco." [level=2] [ref=e197]
+              - paragraph [ref=e198]: Elige tu lado.
+        - generic [ref=e200]:
+          - region "Para cada antojo, un SOKY" [ref=e201]:
+            - generic [ref=e202]:
+              - generic [ref=e205]:
+                - paragraph [ref=e206]: Promos SOKY
+                - heading "Para cada antojo, un SOKY" [level=2] [ref=e207]:
+                  - text: Para cada antojo,
+                  - generic [ref=e208]: un SOKY
+                - paragraph [ref=e209]: Elige tu favorito y haz que hoy sea un día más rico.
+              - generic [ref=e210]:
+                - article [ref=e211]:
+                  - link "Ver detalles de Box Kiyomi" [ref=e212] [cursor=pointer]:
+                    - /url: /menu/box-kiyomi
+                    - generic [ref=e213]:
+                      - img "Referencia provisional del Box Kiyomi." [ref=e214]
+                      - generic [ref=e215]: Favorito
+                    - generic [ref=e220]:
+                      - heading "Box Kiyomi" [level=3] [ref=e221]
+                      - paragraph [ref=e222]: 72 piezas
+                      - paragraph [ref=e223]: Tempura para compartir.
+                      - generic [ref=e224]: 24.00 EUR
+                  - button "Agregar Box Kiyomi al carrito" [ref=e226] [cursor=pointer]
+                - article [ref=e230]:
+                  - link "Ver detalles de Box Kurama, agotado" [ref=e231] [cursor=pointer]:
+                    - /url: /menu/box-kurama
+                    - generic [ref=e232]:
+                      - img "Imagen referencial de Box Kurama." [ref=e233]
+                      - generic [ref=e234]: Promo
+                      - generic [ref=e240]: Agotado
+                    - generic [ref=e242]:
+                      - heading "Box Kurama" [level=3] [ref=e243]
+                      - paragraph [ref=e244]: 66 piezas
+                      - paragraph [ref=e245]: Fríos y tempura en un mismo box.
+                      - generic [ref=e246]: 22.00 EUR
+                  - button "Box Kurama no disponible" [disabled] [ref=e248]
+                - article [ref=e252]:
+                  - link "Ver detalles de Box Osaka" [ref=e253] [cursor=pointer]:
+                    - /url: /menu/box-osaka
+                    - generic [ref=e254]:
+                      - img "Referencia provisional del Box Osaka." [ref=e255]
+                      - generic [ref=e256]: Promo
+                    - generic [ref=e262]:
+                      - heading "Box Osaka" [level=3] [ref=e263]
+                      - paragraph [ref=e264]: 34 piezas
+                      - paragraph [ref=e265]: Fríos y tempura en un mismo box.
+                      - generic [ref=e266]: 13.00 EUR
+                  - button "Agregar Box Osaka al carrito" [ref=e268] [cursor=pointer]
+                - article [ref=e272]:
+                  - link "Ver detalles de Box Kyoto, agotado" [ref=e273] [cursor=pointer]:
+                    - /url: /menu/box-kyoto
+                    - generic [ref=e274]:
+                      - img "Referencia provisional del Box Kyoto." [ref=e275]
+                      - generic [ref=e276]: Promo
+                      - generic [ref=e282]: Agotado
+                    - generic [ref=e284]:
+                      - heading "Box Kyoto" [level=3] [ref=e285]
+                      - paragraph [ref=e286]: 36 piezas
+                      - paragraph [ref=e287]: Una selección de piezas tempura.
+                      - generic [ref=e288]: 15.00 EUR
+                  - button "Box Kyoto no disponible" [disabled] [ref=e290]
+                - article [ref=e294]:
+                  - link "Ver detalles de Box Soky" [ref=e295] [cursor=pointer]:
+                    - /url: /menu/box-soky
+                    - generic [ref=e296]:
+                      - img "Referencia provisional del Box Soky." [ref=e297]
+                      - generic [ref=e298]: Promo
+                    - generic [ref=e304]:
+                      - heading "Box Soky" [level=3] [ref=e305]
+                      - paragraph [ref=e306]: 36 piezas
+                      - paragraph [ref=e307]: Un box de piezas tempura.
+                      - generic [ref=e308]: 12.00 EUR
+                  - button "Agregar Box Soky al carrito" [ref=e310] [cursor=pointer]
+                - article [ref=e314]:
+                  - link "Ver detalles de Box Samurai, agotado" [ref=e315] [cursor=pointer]:
+                    - /url: /menu/box-samurai
+                    - generic [ref=e316]:
+                      - img "Referencia provisional del Box Samurai." [ref=e317]
+                      - generic [ref=e318]: Promo
+                      - generic [ref=e324]: Agotado
+                    - generic [ref=e326]:
+                      - heading "Box Samurai" [level=3] [ref=e327]
+                      - paragraph [ref=e328]: 30 piezas
+                      - paragraph [ref=e329]: Una selección de piezas frías.
+                      - generic [ref=e330]: 12.00 EUR
+                  - button "Box Samurai no disponible" [disabled] [ref=e332]
+          - region "Encuentra tu favorito" [ref=e336]:
+            - generic [ref=e337]:
+              - generic [ref=e340]:
+                - paragraph [ref=e341]: Explora el menú
+                - heading "Encuentra tu favorito" [level=2] [ref=e342]:
+                  - text: Encuentra
+                  - generic [ref=e343]: tu favorito
+                - paragraph [ref=e344]: Recorre nuestras categorías y descubre qué pedir hoy.
+              - generic [ref=e345]:
+                - button "Pausar fotos" [ref=e347] [cursor=pointer]
+                - generic [ref=e348]:
+                  - article [ref=e349]:
+                    - link "Explorar Boxes en el menú" [ref=e350] [cursor=pointer]:
+                      - /url: /menu?category=combo-boxs
+                      - generic [ref=e351]:
+                        - generic:
+                          - img "Box de sushi SOKY para compartir."
+                      - generic:
+                        - paragraph: Para compartir
+                        - heading "Boxes" [level=3]
+                  - article [ref=e352]:
+                    - link "Explorar Rolls en el menú" [ref=e353] [cursor=pointer]:
+                      - /url: /menu?category=rolls
+                      - generic [ref=e354]:
+                        - generic:
+                          - img "Selección de rolls SOKY."
+                      - generic:
+                        - paragraph: Enrolla el antojo
+                        - heading "Rolls" [level=3]
+                  - article [ref=e355]:
+                    - link "Explorar Ensaladas en el menú" [ref=e356] [cursor=pointer]:
+                      - /url: /menu?category=ensaladas
+                      - generic [ref=e357]:
+                        - generic:
+                          - img "Ensalada de estilo japonés."
+                      - generic:
+                        - paragraph: Fresco y ligero
+                        - heading "Ensaladas" [level=3]
+                  - article [ref=e358]:
+                    - link "Explorar Entradas en el menú" [ref=e359] [cursor=pointer]:
+                      - /url: /menu?category=entradas
+                      - generic [ref=e360]:
+                        - generic:
+                          - img "Entrada de camarones crujientes."
+                      - generic:
+                        - paragraph: Empieza aquí
+                        - heading "Entradas" [level=3]
+              - link "Ver menú completo" [ref=e362] [cursor=pointer]:
+                - /url: /menu
+        - region "Cómo pedir" [ref=e364]:
+          - generic [ref=e365]:
+            - generic [ref=e368]:
+              - heading "Cómo pedir" [level=2] [ref=e369]
+              - paragraph [ref=e370]: Elige tus favoritos y lleva tu pedido listo a WhatsApp.
+            - list [ref=e372]:
+              - listitem [ref=e373]:
+                - generic [ref=e376]:
+                  - generic [aria-hidden] [ref=e377]: "1"
+                  - generic [ref=e378]:
+                    - heading "Elige tus favoritos" [level=3] [ref=e379]
+                    - paragraph [ref=e380]: Explora el menú y las promos, revisa qué incluyen y agrega tus favoritos al carrito.
+              - listitem [ref=e381]:
+                - generic [ref=e384]:
+                  - generic [aria-hidden] [ref=e385]: "2"
+                  - generic [ref=e386]:
+                    - heading "Revisa y envía" [level=3] [ref=e387]
+                    - paragraph [ref=e388]: Comprueba las cantidades y el subtotal. Envía el resumen de tu pedido por WhatsApp.
+              - listitem [ref=e389]:
+                - generic [ref=e392]:
+                  - generic [aria-hidden] [ref=e393]: "3"
+                  - generic [ref=e394]:
+                    - heading "Confirma y paga" [level=3] [ref=e395]
+                    - paragraph [ref=e396]: El restaurante confirma disponibilidad, importe final y entrega. Acuerda el método de pago por WhatsApp.
+              - listitem [ref=e397]:
+                - generic [ref=e400]:
+                  - generic [aria-hidden] [ref=e401]: "4"
+                  - generic [ref=e402]:
+                    - heading "Recibe y disfruta" [level=3] [ref=e403]
+                    - paragraph [ref=e404]: Coordina con el restaurante la entrega o el retiro de tu pedido.
+            - generic [ref=e405]:
+              - paragraph [ref=e406]: Tu pedido queda confirmado cuando el restaurante valida los detalles contigo por WhatsApp.
+              - link "Ver menú" [ref=e407] [cursor=pointer]:
+                - /url: /menu
+      - region "Visita SOKY o pide para llevar" [ref=e412]:
+        - generic [ref=e413]:
+          - generic [ref=e414]:
+            - generic [ref=e415]:
+              - paragraph [ref=e416]: Encuéntranos
+              - heading "Visita SOKY o pide para llevar" [level=2] [ref=e417]:
+                - generic [ref=e418]: Visita SOKY o pide
+                - generic [ref=e419]: para llevar
+              - paragraph [ref=e420]: Tus boxes favoritos, a un mensaje de distancia.
+            - generic [ref=e421]:
+              - generic [ref=e427]:
+                - heading "Dirección" [level=3] [ref=e428]
+                - generic [ref=e429]: Calle Ricaurte, San Diego 2006, Carabobo, Venezuela
+              - generic [ref=e433]:
+                - heading "Horarios" [level=3] [ref=e434]
+                - generic [ref=e435]:
+                  - generic [ref=e436]:
+                    - term [ref=e437]: Domingo a jueves
+                    - definition [ref=e438]: 12:00 p. m. – 10:00 p. m.
+                  - generic [ref=e439]:
+                    - term [ref=e440]: Viernes y sábado
+                    - definition [ref=e441]:
+                      - text: 12:00 p. m. – 12:00 a. m.
+                      - generic [ref=e442]: (medianoche)
+            - link "Pedir por WhatsApp" [ref=e443] [cursor=pointer]:
+              - /url: https://wa.me/584127785027?text=Hola%20SOKY%2C%20quiero%20hacer%20un%20pedido%20para%20delivery%20o%20retiro.
+              - generic [aria-hidden] [ref=e447]: Pedir por WhatsApp
+          - generic [ref=e448]:
+            - link "Abrir en Google Maps" [ref=e449] [cursor=pointer]:
+              - /url: https://maps.app.goo.gl/ZbBc8t1KkYPPGieRA
+              - generic [aria-hidden] [ref=e454]: Abrir en Google Maps
+            - iframe [ref=e457]
+            - link "@soky_ve" [ref=e459] [cursor=pointer]:
+              - /url: https://www.instagram.com/soky_ve
+    - contentinfo [ref=e466]:
+      - generic [ref=e467]:
+        - generic [ref=e468]:
+          - generic [ref=e469]:
+            - 'link "SOKY: inicio" [ref=e470] [cursor=pointer]':
+              - /url: /
+            - paragraph [ref=e485]: Sushi casual, colorido y fácil de pedir.
+            - link "Pedir por WhatsApp" [ref=e486] [cursor=pointer]:
+              - /url: https://wa.me/584127785027?text=Hola%20SOKY%2C%20quiero%20hacer%20un%20pedido%20para%20delivery%20o%20retiro.
+          - navigation "Explora" [ref=e491]:
+            - heading "Explora" [level=2] [ref=e492]
+            - list [ref=e493]:
+              - listitem [ref=e494]:
+                - link "Inicio" [ref=e495] [cursor=pointer]:
+                  - /url: /
+              - listitem [ref=e496]:
+                - link "Menú" [ref=e497] [cursor=pointer]:
+                  - /url: /menu
+              - listitem [ref=e498]:
+                - link "Carrito" [ref=e499] [cursor=pointer]:
+                  - /url: /cart
+              - listitem [ref=e500]:
+                - link "FAQ" [ref=e501] [cursor=pointer]:
+                  - /url: /faq
+              - listitem [ref=e502]:
+                - link "Ubicación" [ref=e503] [cursor=pointer]:
+                  - /url: /#ubicacion
+          - generic [ref=e504]:
+            - heading "Encuéntranos" [level=2] [ref=e505]
+            - generic [ref=e506]: Calle Ricaurte, San Diego 2006, Carabobo, Venezuela
+            - link "Abrir en Google Maps" [ref=e511] [cursor=pointer]:
+              - /url: https://maps.app.goo.gl/ZbBc8t1KkYPPGieRA
+            - link "@soky_ve" [ref=e516] [cursor=pointer]:
+              - /url: https://www.instagram.com/soky_ve
+          - generic [ref=e522]:
+            - heading "Horarios" [level=2] [ref=e523]
+            - generic [ref=e524]:
+              - generic [ref=e525]:
+                - term [ref=e526]: Domingo a jueves
+                - definition [ref=e527]: 12:00 p. m. – 10:00 p. m.
+              - generic [ref=e528]:
+                - term [ref=e529]: Viernes y sábado
+                - definition [ref=e530]:
+                  - text: 12:00 p. m. – 12:00 a. m.
+                  - generic [ref=e531]: (medianoche)
+        - generic [ref=e532]:
+          - paragraph [ref=e533]: © 2026 SOKY
+          - paragraph [ref=e534]: Pedidos sujetos a confirmación por WhatsApp.
+    - complementary [aria-hidden]:
+      - button
+  - status [ref=e621]: Preparando SOKY
+  - alert [ref=e623]

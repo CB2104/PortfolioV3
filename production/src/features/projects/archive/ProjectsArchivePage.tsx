@@ -1,4 +1,4 @@
-import type { Locale } from "../../../i18n/locales";
+import type { Locale } from "@/i18n";
 import { Header } from "../../../components/layout/Header";
 import { SiteFooter } from "../../home/SiteFooter";
 import { homePreviewCopy } from "../../home/home-preview-copy";
@@ -26,7 +26,7 @@ export function ProjectsArchivePage({ locale }: { locale: Locale }) {
         menu: locale === "en" ? "Menu" : "Menú",
         close: locale === "en" ? "Close navigation" : "Cerrar navegación",
       }} />
-      <main className={styles.main}>
+      <main id="main-content" tabIndex={-1} className={styles.main}>
         <section id="archive-intro" className={styles.intro} aria-labelledby="archive-title" data-archive-intro>
           <p className={styles.meta} data-archive-intro-copy>01 / {text.projects}</p>
           <h1 id="archive-title" className={kineticStyles.root} data-archive-headline>

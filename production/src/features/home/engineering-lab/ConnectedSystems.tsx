@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useReducer, useState, useSyncExternalStore } from "react";
-import type { Locale } from "../../../i18n/locales";
+import type { Locale } from "@/i18n";
 import { connectedSystemsCopy as copy, initialConnectionState, maxMessageLength, reduceConnection, type ClientId } from "./connected-systems";
 import styles from "./ConnectedSystems.module.css";
 

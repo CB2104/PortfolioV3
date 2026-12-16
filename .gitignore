@@ -35,6 +35,10 @@ coverage/
 /production/AGENTS.md
 
 # Capturas y reportes de herramientas
+/production/artifacts/
+/production/qa/
+/production/PROJECTS_COMPLETION_REPORT.md
+/production/PROJECTS_RECOVERY_AUDIT.md
 playwright-report/
 test-results/
 

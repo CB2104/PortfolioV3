@@ -10,8 +10,8 @@ describe("dossier scroll coordination", () => {
     const first = { open: true, scrollIntoView: vi.fn() };
     const last = { open: true, scrollIntoView: vi.fn() };
     const coordinator = createDossierScrollCoordinator(request, cancel);
-    coordinator.activate(first);
-    coordinator.activate(last);
+    coordinator.activate(first as unknown as HTMLDetailsElement);
+    coordinator.activate(last as unknown as HTMLDetailsElement);
     for (const callback of frames.values()) callback(0);
     expect(first.scrollIntoView).not.toHaveBeenCalled();
     expect(last.scrollIntoView).toHaveBeenCalledOnce();
@@ -22,10 +22,10 @@ describe("dossier scroll coordination", () => {
     const cancel = vi.fn();
     const coordinator = createDossierScrollCoordinator((next) => { callback = next; return 1; }, cancel);
     const detail = { open: false, scrollIntoView: vi.fn() };
-    coordinator.activate(detail);
+    coordinator.activate(detail as unknown as HTMLDetailsElement);
     callback?.(0);
     expect(detail.scrollIntoView).not.toHaveBeenCalled();
-    coordinator.activate(detail);
+    coordinator.activate(detail as unknown as HTMLDetailsElement);
     coordinator.dispose();
     expect(cancel).toHaveBeenCalledWith(1);
   });

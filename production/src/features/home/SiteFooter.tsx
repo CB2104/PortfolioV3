@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { homeHref, projectsHref } from "../../i18n/links";
-import type { Locale } from "../../i18n/locales";
+import Link from "../../components/layout/page-transition/TransitionLink";
+import { homeHref, projectsHref } from "@/i18n";
+import type { Locale } from "@/i18n";
 import { FaqSection } from "./FaqSection";
 import styles from "./SiteFooter.module.css";
 

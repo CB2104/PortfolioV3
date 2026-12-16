@@ -1,5 +1,5 @@
 import type { CapabilityFigureKind } from "../../content/types";
-import type { Locale } from "../../i18n/locales";
+import type { Locale } from "@/i18n";
 import { cartRecord, dossierRecordsCopy as copy, particleRecord, verificationRecord } from "../../content/dossier-records";
 import styles from "./TechnicalRecords.module.css";
 

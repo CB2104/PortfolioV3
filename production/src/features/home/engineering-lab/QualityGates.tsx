@@ -1,4 +1,4 @@
-import type { Locale } from "../../../i18n/locales";
+import type { Locale } from "@/i18n";
 import { qualityGates, qualityGatesCopy as copy } from "./quality-gates";
 import styles from "./QualityGates.module.css";
 

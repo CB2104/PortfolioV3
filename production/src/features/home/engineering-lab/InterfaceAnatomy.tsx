@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import type { Locale } from "../../../i18n/locales";
+import type { Locale } from "@/i18n";
 import { anatomyCopy, changeQuantity, demoProduct, deriveSubtotalCents, initialQuantity, maxQuantity } from "./interface-anatomy";
 import styles from "./InterfaceAnatomy.module.css";
 

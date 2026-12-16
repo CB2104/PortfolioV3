@@ -1,5 +1,4 @@
-
-import Link from "next/link";
+import Link from "../layout/page-transition/TransitionLink";
 import styles from "./NotFoundView.module.css";
 
 type Locale = "en" | "es";
@@ -39,7 +38,7 @@ export function NotFoundView({
   const alternate = locale === "es" ? "/" : "/es";
 
   return (
-    <main className={styles.page} aria-labelledby="not-found-title">
+    <main id="main-content" tabIndex={-1} className={styles.page} aria-labelledby="not-found-title">
       <header className={styles.masthead}>
         <Link href={home} className={styles.brand}>
           THE CESAR TIMES

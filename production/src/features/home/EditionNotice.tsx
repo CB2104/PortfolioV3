@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { Locale } from "../../i18n/locales";
+import type { Locale } from "@/i18n";
 import { formatEditionDay, getEditionDay, getEditionNote } from "./edition-copy";
 import styles from "./EditionNotice.module.css";
 
@@ -30,9 +30,11 @@ export function EditionNotice({ locale, label, className }: {
   return (
     <p className={`${className} ${styles.edition}`}>
       <span className={styles.message} title={message}>{message}</span>
-      <time className={styles.date} dateTime={day || undefined}>
-        {day ? formatEditionDay(day, locale) : "\u00a0"}
-      </time>
+      {day ? (
+        <time className={styles.date} dateTime={day}>{formatEditionDay(day, locale)}</time>
+      ) : (
+        <span className={styles.date} aria-hidden="true" />
+      )}
     </p>
   );
 }
