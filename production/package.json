@@ -12,7 +12,6 @@
     "test:legacy": "node --test src/content/capabilities.test.mjs src/features/home/home-preview-copy.test.mjs src/features/hero-scene/scene-frame-transform.test.mjs src/features/hero-scene/scene-transition-motion.test.mjs src/features/hero-scene/scene03-assets.test.mjs src/content/dossier-records.test.mjs src/features/home/engineering-lab/interface-anatomy.test.mjs src/features/home/engineering-lab/system-architecture.test.mjs src/features/home/engineering-lab/connected-systems.test.mjs src/features/home/engineering-lab/quality-gates.test.mjs"
   },
   "dependencies": {
-    "@google/genai": "^3.9.0",
     "@gsap/react": "^2.1.2",
     "gsap": "^3.15.1",
     "lenis": "^1.3.30",
